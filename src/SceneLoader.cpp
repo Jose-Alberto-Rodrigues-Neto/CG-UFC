@@ -4,6 +4,8 @@
 #include "Cylinder.h"
 #include "Cone.h"
 #include "Mesh.h"
+#include "Matrix4.h"
+#include "Quaternion.h"
 #include <filesystem>
 #include <fstream>
 #include <stdexcept>
@@ -114,6 +116,42 @@ Scene SceneLoader::loadFromFile(const std::string&f){
             auto m=mat(in);
             if (!in) throw std::runtime_error("Valores faltando ou invalidos apos o token: box");
             s.objects.push_back(std::make_shared<Mesh>(Mesh::box(a,b,m)));
+        }
+        // --------------- transformacoes (aplicadas ao ULTIMO objeto) ---------------
+        else if (t=="translate"||t=="scale"||t=="rotate"||t=="rotate_axis"||
+                 t=="shear"||t=="mirror"){
+            if (s.objects.empty()) throw std::runtime_error(t+" antes de qualquer objeto");
+            Matrix4 M;
+            if (t=="translate"){                       // tx ty tz
+                M=Matrix4::translation(v3(in));
+            }else if (t=="scale"){                     // sx sy sz  ponto_fixo(x y z)
+                auto f3=v3(in), fixo=v3(in);
+                M=Matrix4::scaleAbout(f3.x,f3.y,f3.z,fixo);
+            }else if (t=="rotate"){                    // x|y|z  graus  pivo(x y z)
+                std::string eixo; float g;
+                in>>eixo>>g;
+                auto pivo=v3(in);
+                if (eixo.size()!=1) throw std::runtime_error("rotate: eixo deve ser x, y ou z");
+                M=Matrix4::rotationAbout(eixo[0],g,pivo);
+            }else if (t=="rotate_axis"){               // graus  P1  P2  quat|base
+                float g; in>>g;
+                auto p1=v3(in), p2=v3(in);
+                std::string metodo; in>>metodo;
+                if      (metodo=="quat") M=Quaternion::rotationAxis(p1,p2,g);
+                else if (metodo=="base") M=Matrix4::rotationAxisChangeOfBasis(p1,p2,g);
+                else throw std::runtime_error("rotate_axis: metodo deve ser quat ou base");
+            }else if (t=="shear"){                     // xy|xz|yz  direcao  graus  pivo
+                std::string plano, dir; float g;
+                in>>plano>>dir>>g;
+                auto pivo=v3(in);
+                if (dir.size()!=1) throw std::runtime_error("shear: direcao deve ser x, y ou z");
+                M=Matrix4::shear(plano.c_str(),dir[0],g,pivo);
+            }else{                                     // mirror  P0  normal
+                auto p0=v3(in), n=v3(in);
+                M=Matrix4::mirror(p0,n);
+            }
+            if (!in) throw std::runtime_error("Valores faltando ou invalidos apos o token: "+t);
+            s.objects.back()->transform(M);
         }
         else throw std::runtime_error("Token desconhecido: "+t);
 

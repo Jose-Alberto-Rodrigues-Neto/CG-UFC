@@ -1,6 +1,9 @@
 #pragma once
 #include "Ray.h"
 #include "HitRecord.h"
+#include "Matrix4.h"
+#include <stdexcept>
+#include <string>
 
 class Object{
 public:
@@ -12,4 +15,12 @@ public:
     // ilimitados (ex.: plano infinito).
     virtual bool bounds(Vector3& /*min*/, Vector3& /*max*/)const{return false;}
     virtual const char* typeName()const{return "objeto";}
+
+    // Trabalho final: aplica a matriz aos dados que definem o objeto
+    // (vertices, centro, eixo...). Quadricas aceitam so semelhancas
+    // (rotacao, translacao, espelho, escala uniforme); malhas aceitam
+    // qualquer transformacao afim (inclusive cisalhamento).
+    virtual void transform(const Matrix4&){
+        throw std::runtime_error(std::string("transformacao nao suportada para ")+typeName());
+    }
 };

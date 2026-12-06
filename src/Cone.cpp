@@ -74,6 +74,16 @@ bool Cone::intersect(const Ray&ray,float tMin,float tMax,HitRecord&hit)const{
     return true;
 }
 
+void Cone::transform(const Matrix4&M){
+    double s;
+    if (!M.isSimilarity(s))
+        throw std::runtime_error("cone: cisalhamento/escala nao uniforme deixariam de ser cone circular (use uma malha)");
+    base_   = M.transformPoint(base_);
+    axis_   = M.transformVector(axis_).normalized();
+    radius_ = float(radius_*s);
+    height_ = float(height_*s);
+}
+
 bool Cone::bounds(Vector3&mn,Vector3&mx)const{
     // Caixa do disco da base unida ao vertice.
     const Vector3 V  = apex();

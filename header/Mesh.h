@@ -30,4 +30,9 @@ public:
     bool intersect(const Ray&,float,float,HitRecord&)const override;
     bool bounds(Vector3& mn,Vector3& mx)const override{mn=bbMin_;mx=bbMax_;return true;}
     const char* typeName()const override{return "malha";}
+    // Qualquer transformacao afim: aplica a matriz a cada vertice.
+    void transform(const Matrix4&M)override{
+        for (auto&v:vertices_) v=M.transformPoint(v);
+        updateBounds();
+    }
 };

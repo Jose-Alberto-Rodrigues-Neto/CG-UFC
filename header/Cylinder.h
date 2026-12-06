@@ -18,4 +18,5 @@ public:
     bool intersect(const Ray&,float,float,HitRecord&)const override;
     bool bounds(Vector3&,Vector3&)const override;
     const char* typeName()const override{return "cilindro";}
+    void transform(const Matrix4&)override;
 };

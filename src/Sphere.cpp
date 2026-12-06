@@ -3,6 +3,14 @@
 
 Sphere::Sphere(const Vector3&c,float r,const Material&m):center_(c),radius_(r),material_(m){}
 
+void Sphere::transform(const Matrix4&M){
+    double s;
+    if (!M.isSimilarity(s))
+        throw std::runtime_error("esfera: cisalhamento/escala nao uniforme deixariam de ser esfera (use uma malha)");
+    center_ = M.transformPoint(center_);
+    radius_ = float(radius_*s);
+}
+
 bool Sphere::intersect(const Ray&ray,float tMin,float tMax,HitRecord&hit)const{
  // STUDENT TODO 1: intersecao raio-esfera.
     Vector3 oc=ray.origin-center_;

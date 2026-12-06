@@ -11,4 +11,8 @@ public:
     Plane(const Vector3&,const Vector3&,const Material&);
     bool intersect(const Ray&,float,float,HitRecord&)const override;
     const char* typeName()const override{return "plano";}
+    void transform(const Matrix4&M)override{
+        point_  = M.transformPoint(point_);
+        normal_ = M.transformNormal(normal_);
+    }
 };

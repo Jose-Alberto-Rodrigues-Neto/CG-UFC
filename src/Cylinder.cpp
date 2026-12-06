@@ -74,6 +74,16 @@ bool Cylinder::intersect(const Ray&ray,float tMin,float tMax,HitRecord&hit)const
     return true;
 }
 
+void Cylinder::transform(const Matrix4&M){
+    double s;
+    if (!M.isSimilarity(s))
+        throw std::runtime_error("cilindro: cisalhamento/escala nao uniforme deixariam de ser cilindro circular (use uma malha)");
+    base_   = M.transformPoint(base_);
+    axis_   = M.transformVector(axis_).normalized();
+    radius_ = float(radius_*s);
+    height_ = float(height_*s);
+}
+
 bool Cylinder::bounds(Vector3&mn,Vector3&mx)const{
     // Caixa exata dos dois discos: no eixo i, o disco de normal d se estende
     // R*sqrt(1 - d_i^2) para cada lado do centro.
