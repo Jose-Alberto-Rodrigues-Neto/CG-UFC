@@ -36,7 +36,10 @@ bool Renderer::isInShadow(const Scene&s,const Vector3&p,const Vector3&n,const Po
 Color Renderer::shade(const Scene&s, const Ray& r, const HitRecord& h)const{
  // STUDENT TODO 5: modelo de Phong (ambiente + difusa + especular).
     const Material&m = *h.material;
-    Color out        = m.ka*s.ambientLight;
+    // kaAt/kdAt devolvem ka/kd quando o material nao tem textura.
+    const Color ka   = m.kaAt(h.point);
+    const Color kd   = m.kdAt(h.point);
+    Color out        = ka*s.ambientLight;
     Vector3 N        = h.normal.normalized();
     Vector3 V        = (-r.direction).normalized();
     
@@ -44,7 +47,7 @@ Color Renderer::shade(const Scene&s, const Ray& r, const HitRecord& h)const{
         if (isInShadow(s,h.point,N,l)) continue;
         Vector3 L     = (l.position() - h.point).normalized();
         float   ndotl = std::max(0.f,N.dot(L));
-        Color   diff  = (m.kd*l.intensity())*ndotl;
+        Color   diff  = (kd*l.intensity())*ndotl;
         Vector3 R     = (2.f*N.dot(L)*N - L).normalized();
         float   rv    = std::max(0.f,R.dot(V));
         Color   spec  = (m.ks*l.intensity())*std::pow(rv,m.shininess);

@@ -152,3 +152,25 @@ add_executable(testes_transformacoes
         "${SRC_DIR}/Quaternion.cpp"
 )
 target_include_directories(testes_transformacoes PRIVATE "${HEADER_DIR}")
+
+# Testes de textura, mapeamento e materiais nomeados (F4).
+add_executable(testes_textura
+        "${CMAKE_SOURCE_DIR}/tests/TestesTextura.cpp"
+        "${SRC_DIR}/Vector3.cpp"
+        "${SRC_DIR}/Ray.cpp"
+        "${SRC_DIR}/Color.cpp"
+        "${SRC_DIR}/Material.cpp"
+        "${SRC_DIR}/Texture.cpp"
+        "${SRC_DIR}/Sphere.cpp"
+        "${SRC_DIR}/Plane.cpp"
+        "${SRC_DIR}/Cylinder.cpp"
+        "${SRC_DIR}/Cone.cpp"
+        "${SRC_DIR}/Mesh.cpp"
+        "${SRC_DIR}/Matrix4.cpp"
+        "${SRC_DIR}/Quaternion.cpp"
+        "${SRC_DIR}/Camera.cpp"
+        "${SRC_DIR}/Janela.cpp"
+        "${SRC_DIR}/PointLight.cpp"
+        "${SRC_DIR}/SceneLoader.cpp"
+)
+target_include_directories(testes_textura PRIVATE "${HEADER_DIR}")

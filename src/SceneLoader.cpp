@@ -8,6 +8,7 @@
 #include "Quaternion.h"
 #include <filesystem>
 #include <fstream>
+#include <map>
 #include <stdexcept>
 
 static Vector3 v3(std::istream&i){
@@ -22,9 +23,27 @@ static Color col(std::istream&i){
     return{r,g,b};
 }
 
-// ka kd ks brilho
-static Material mat(std::istream&i){
-    auto ka=col(i),kd=col(i),ks=col(i);
+using MaterialMap = std::map<std::string,Material>;
+
+// Material de um objeto: "ka(3) kd(3) ks(3) brilho" ou "use nome" (material
+// declarado antes com o token "material").
+static Material mat(std::istream&i,const MaterialMap&mats){
+    std::string tok;
+    if (!(i>>tok)) return Material();               // o chamador acusa o erro
+    if (tok=="use"){
+        std::string nome;
+        i>>nome;
+        auto it=mats.find(nome);
+        if (it==mats.end()) throw std::runtime_error("Material nao declarado: "+nome);
+        return it->second;
+    }
+    float r;
+    try { r=std::stof(tok); }
+    catch (const std::exception&) { throw std::runtime_error("Material: esperava numero ou 'use', veio: "+tok); }
+    float g,b;
+    i>>g>>b;
+    Color ka(r,g,b);
+    auto kd=col(i),ks=col(i);
     float n;
     i>>n;
     return Material(ka,kd,ks,n);
@@ -41,6 +60,8 @@ Scene SceneLoader::loadFromFile(const std::string&f){
     bool    hasEye=false,hasAt=false,hasUp=false;
     Vector3 eye,at,upPoint;
     float   d=1.f,xmin=-1.f,xmax=1.f,ymin=-1.f,ymax=1.f;
+
+    MaterialMap mats;   // materiais nomeados (token "material")
 
     while(in>>t){
         if(t[0] == '#'){
@@ -69,10 +90,8 @@ Scene SceneLoader::loadFromFile(const std::string&f){
             auto c=v3(in);
             float r;
             in>>r;
-            auto ka=col(in),kd=col(in),ks=col(in);
-            float n;
-            in>>n;
-            s.objects.push_back(std::make_shared<Sphere>(c,r,Material(ka,kd,ks,n)));
+            auto m=mat(in,mats);                     // ka kd ks n  ou  use nome
+            s.objects.push_back(std::make_shared<Sphere>(c,r,m));
         }
         // ------------------------- trabalho final -------------------------
         else if (t=="eye")   { eye=v3(in);     hasEye=true; }
@@ -84,10 +103,42 @@ Scene SceneLoader::loadFromFile(const std::string&f){
         else if (t=="epsilon")   { in>>s.epsilon; }
         else if (t=="plane"){
             auto p=v3(in),nrm=v3(in);
-            auto ka=col(in),kd=col(in),ks=col(in);
-            float n;
-            in>>n;
-            s.objects.push_back(std::make_shared<Plane>(p,nrm,Material(ka,kd,ks,n)));
+            auto m=mat(in,mats);
+            s.objects.push_back(std::make_shared<Plane>(p,nrm,m));
+        }
+        // material nome  ka(3) kd(3) ks(3) brilho
+        else if (t=="material"){
+            std::string nome;
+            in>>nome;
+            auto m=mat(in,mats);
+            if (!in) throw std::runtime_error("Valores faltando ou invalidos no material "+nome);
+            mats[nome]=m;
+        }
+        // texture nome_do_material arquivo.ppm planar    O(3) U(3) V(3) tamU tamV
+        // texture nome_do_material arquivo.ppm spherical C(3)
+        // (vale para os objetos declarados DEPOIS com "use nome")
+        else if (t=="texture"){
+            std::string nome, arquivo, tipo;
+            in>>nome>>arquivo>>tipo;
+            auto it=mats.find(nome);
+            if (it==mats.end()) throw std::runtime_error("texture: material nao declarado: "+nome);
+            TextureMapping mp;
+            if (tipo=="planar"){
+                mp.kind=TextureMapping::Planar;
+                mp.origin=v3(in);
+                mp.U=v3(in).normalized();
+                mp.V=v3(in).normalized();
+                in>>mp.sizeU>>mp.sizeV;
+                if (in && (mp.sizeU<=0.f||mp.sizeV<=0.f)) throw std::runtime_error("texture: tamanhos devem ser > 0");
+            }else if (tipo=="spherical"){
+                mp.kind=TextureMapping::Spherical;
+                mp.center=v3(in);
+            }else throw std::runtime_error("texture: mapeamento deve ser planar ou spherical");
+            if (!in) throw std::runtime_error("Valores faltando ou invalidos apos o token: texture");
+            std::filesystem::path p(arquivo);
+            if (p.is_relative()) p=std::filesystem::path(f).parent_path()/p;
+            it->second.texture=std::make_shared<Texture>(Texture::fromPPM(p.string()));
+            it->second.mapping=mp;
         }
         // cylinder|cone  base(x y z)  eixo(x y z)  R  H  tampa(0/1)  ka kd ks brilho
         else if (t=="cylinder"||t=="cone"){
@@ -95,7 +146,7 @@ Scene SceneLoader::loadFromFile(const std::string&f){
             float r,h;
             int   capped;
             in>>r>>h>>capped;
-            auto  m=mat(in);
+            auto  m=mat(in,mats);
             if (!in) throw std::runtime_error("Valores faltando ou invalidos apos o token: "+t);
             if (t=="cylinder") s.objects.push_back(std::make_shared<Cylinder>(c,ax,r,h,capped!=0,m));
             else               s.objects.push_back(std::make_shared<Cone>(c,ax,r,h,capped!=0,m));
@@ -104,7 +155,7 @@ Scene SceneLoader::loadFromFile(const std::string&f){
         else if (t=="mesh"){
             std::string path;
             in>>path;
-            auto m=mat(in);
+            auto m=mat(in,mats);
             if (!in) throw std::runtime_error("Valores faltando ou invalidos apos o token: mesh");
             std::filesystem::path p(path);
             if (p.is_relative()) p=std::filesystem::path(f).parent_path()/p;
@@ -113,7 +164,7 @@ Scene SceneLoader::loadFromFile(const std::string&f){
         // box min(x y z) max(x y z) ka kd ks brilho   (malha de 12 triangulos)
         else if (t=="box"){
             auto a=v3(in),b=v3(in);
-            auto m=mat(in);
+            auto m=mat(in,mats);
             if (!in) throw std::runtime_error("Valores faltando ou invalidos apos o token: box");
             s.objects.push_back(std::make_shared<Mesh>(Mesh::box(a,b,m)));
         }
