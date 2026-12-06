@@ -34,6 +34,7 @@ if(glfw3_FOUND AND OpenGL_FOUND)
     list(FILTER RAYTRACER_SOURCES EXCLUDE REGEX ".*/Tarefa2\\.cpp$")
     list(FILTER RAYTRACER_SOURCES EXCLUDE REGEX ".*/Tarefa3\\.cpp$")
     list(FILTER RAYTRACER_SOURCES EXCLUDE REGEX ".*/TrabalhoFinal\\.cpp$")
+    list(FILTER RAYTRACER_SOURCES EXCLUDE REGEX ".*/InteractiveViewer\\.cpp$")
 
     add_executable(raytracer ${RAYTRACER_SOURCES})
     target_include_directories(raytracer PRIVATE "${HEADER_DIR}")
@@ -45,11 +46,24 @@ if(glfw3_FOUND AND OpenGL_FOUND)
     # -----------------------------------------------------------------------
     set(TRABALHO_FINAL_SOURCES ${RAYTRACER_SOURCES})
     list(FILTER TRABALHO_FINAL_SOURCES EXCLUDE REGEX ".*/main\\.cpp$")
-    list(APPEND TRABALHO_FINAL_SOURCES "${SRC_DIR}/TrabalhoFinal.cpp")
+    list(APPEND TRABALHO_FINAL_SOURCES "${SRC_DIR}/TrabalhoFinal.cpp" "${SRC_DIR}/InteractiveViewer.cpp")
+
+    # Dear ImGui (external/imgui, MIT) com backends GLFW + OpenGL2.
+    set(IMGUI_DIR "${CMAKE_SOURCE_DIR}/external/imgui")
+    add_library(imgui STATIC
+            "${IMGUI_DIR}/imgui.cpp"
+            "${IMGUI_DIR}/imgui_draw.cpp"
+            "${IMGUI_DIR}/imgui_tables.cpp"
+            "${IMGUI_DIR}/imgui_widgets.cpp"
+            "${IMGUI_DIR}/backends/imgui_impl_glfw.cpp"
+            "${IMGUI_DIR}/backends/imgui_impl_opengl2.cpp"
+    )
+    target_include_directories(imgui PUBLIC "${IMGUI_DIR}")
+    target_link_libraries(imgui PUBLIC glfw OpenGL::GL)
 
     add_executable(trabalho_final ${TRABALHO_FINAL_SOURCES})
     target_include_directories(trabalho_final PRIVATE "${HEADER_DIR}")
-    target_link_libraries(trabalho_final PRIVATE glfw OpenGL::GL)
+    target_link_libraries(trabalho_final PRIVATE glfw OpenGL::GL imgui)
 
     # OpenMP (opcional): paraleliza o loop de linhas de renderWithCamera.
     find_package(OpenMP QUIET)

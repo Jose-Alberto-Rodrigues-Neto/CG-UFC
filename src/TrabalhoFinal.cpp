@@ -3,10 +3,13 @@
 //
 // Uso:
 //   trabalho_final [cena.txt] [--out saida.ppm] [--no-window]
+//                  [--click col lin] [--screenshot janela.ppm]
 //
 // Sem cena, usa scenes/trabalho-final/f1-camera.txt. Sem --out, salva em
-// TrabalhoFinal-Output/<nome-da-cena>.ppm. --no-window so salva a imagem
-// (util para validar sem abrir a janela GLFW).
+// TrabalhoFinal-Output/<nome-da-cena>.ppm. Depois abre a janela interativa
+// (pick com clique + paineis Dear ImGui). --no-window so salva a imagem.
+// --click faz um pick automatico ao abrir; --screenshot salva a janela
+// inteira (imagem + paineis) e fecha. Os dois servem para testar a janela.
 // =============================================================================
 
 #include <iostream>
@@ -17,7 +20,7 @@
 #include "SceneLoader.h"
 #include "Framebuffer.h"
 #include "Renderer.h"
-#include "Display.h"
+#include "InteractiveViewer.h"
 #include "OctantCheck.h"
 
 namespace fs = std::filesystem;
@@ -35,13 +38,20 @@ int main(int argc, char* argv[])
         fs::path sceneFile = projectDirectory() / "scenes" / "trabalho-final" / "f1-camera.txt";
         fs::path outFile;
         bool     showWindow = true;
+        InteractiveViewer::Options viewer;
 
         for (int a = 1; a < argc; ++a)
         {
             std::string arg = argv[a];
-            if (arg == "--no-window")              showWindow = false;
-            else if (arg == "--out" && a + 1 < argc) outFile = argv[++a];
-            else                                    sceneFile = arg;
+            if (arg == "--no-window")                       showWindow = false;
+            else if (arg == "--out" && a + 1 < argc)        outFile = argv[++a];
+            else if (arg == "--screenshot" && a + 1 < argc) viewer.screenshot = argv[++a];
+            else if (arg == "--click" && a + 2 < argc)
+            {
+                viewer.clickCol = std::stoi(argv[++a]);
+                viewer.clickLin = std::stoi(argv[++a]);
+            }
+            else                                             sceneFile = arg;
         }
 
         if (!fs::exists(sceneFile))
@@ -91,7 +101,7 @@ int main(int argc, char* argv[])
 
         if (showWindow)
         {
-            Display::show(framebuffer, "Trabalho Final - CG");
+            InteractiveViewer::run(scene, "Trabalho Final - CG (" + sceneFile.stem().string() + ")", viewer);
         }
     }
     catch (const std::exception& e)
