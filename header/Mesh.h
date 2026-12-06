@@ -35,5 +35,6 @@ public:
     void transform(const Matrix4&M)override{
         for (auto&v:vertices_) v=M.transformPoint(v);
         updateBounds();
+        material_.mapping.transform(M);   // a textura acompanha o objeto
     }
 };

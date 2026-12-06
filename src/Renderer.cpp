@@ -28,6 +28,7 @@ bool Renderer::isInShadow(const Scene&s,const Vector3&p,const Vector3&n,const Li
     float tMax = std::isfinite(l.distance) ? l.distance-eps_
                                            : std::numeric_limits<float>::infinity();
     for (const auto&o:s.objects){
+        if (!o->castsShadow) continue;     // ex.: bulbo de uma lampada
         HitRecord h;
         if(o->intersect(sr,eps_,tMax,h)) return true;
     }
@@ -40,7 +41,7 @@ Color Renderer::shade(const Scene&s, const Ray& r, const HitRecord& h)const{
     // kaAt/kdAt devolvem ka/kd quando o material nao tem textura.
     const Color ka   = m.kaAt(h.point);
     const Color kd   = m.kdAt(h.point);
-    Color out        = ka*s.ambientLight;
+    Color out        = ka*s.ambientLight + m.ke;     // ke = emissao (0 por padrao)
     Vector3 N        = h.normal.normalized();
     Vector3 V        = (-r.direction).normalized();
     

@@ -87,6 +87,7 @@ if(glfw3_FOUND AND OpenGL_FOUND)
             "${SRC_DIR}/Material.cpp"
             "${SRC_DIR}/Sphere.cpp"
             "${SRC_DIR}/Matrix4.cpp"
+            "${SRC_DIR}/Texture.cpp"
             "${SRC_DIR}/Janela.cpp"
             "${SRC_DIR}/Framebuffer.cpp"
             "${SRC_DIR}/Display.cpp"
@@ -106,6 +107,7 @@ if(glfw3_FOUND AND OpenGL_FOUND)
             "${SRC_DIR}/Material.cpp"
             "${SRC_DIR}/Sphere.cpp"
             "${SRC_DIR}/Matrix4.cpp"
+            "${SRC_DIR}/Texture.cpp"
             "${SRC_DIR}/Janela.cpp"
             "${SRC_DIR}/Framebuffer.cpp"
             "${SRC_DIR}/Display.cpp"
@@ -123,6 +125,7 @@ if(glfw3_FOUND AND OpenGL_FOUND)
             "${SRC_DIR}/Material.cpp"
             "${SRC_DIR}/Sphere.cpp"
             "${SRC_DIR}/Matrix4.cpp"
+            "${SRC_DIR}/Texture.cpp"
             "${SRC_DIR}/Framebuffer.cpp"
             "${SRC_DIR}/Display.cpp"
     )
@@ -150,6 +153,7 @@ add_executable(testes_geometria
         "${SRC_DIR}/Mesh.cpp"
         "${SRC_DIR}/OctantCheck.cpp"
         "${SRC_DIR}/Matrix4.cpp"
+        "${SRC_DIR}/Texture.cpp"
         "${SRC_DIR}/Quaternion.cpp"
         "${SRC_DIR}/Camera.cpp"
         "${SRC_DIR}/Janela.cpp"
@@ -169,6 +173,7 @@ add_executable(testes_transformacoes
         "${SRC_DIR}/Cone.cpp"
         "${SRC_DIR}/Mesh.cpp"
         "${SRC_DIR}/Matrix4.cpp"
+        "${SRC_DIR}/Texture.cpp"
         "${SRC_DIR}/Quaternion.cpp"
 )
 target_include_directories(testes_transformacoes PRIVATE "${HEADER_DIR}")

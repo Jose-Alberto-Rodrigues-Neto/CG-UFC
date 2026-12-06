@@ -253,6 +253,19 @@ Scene SceneLoader::loadFromFile(const std::string&arquivoPrincipal){
             if (s.objects.empty()) throw std::runtime_error("name antes de qualquer objeto");
             in>>s.objects.back()->name;
         }
+        // noshadow   (o ULTIMO objeto nao bloqueia raios de sombra)
+        else if (t=="noshadow"){
+            if (s.objects.empty()) throw std::runtime_error("noshadow antes de qualquer objeto");
+            s.objects.back()->castsShadow=false;
+        }
+        // emission nome_do_material r g b   (cor emitida; vale para objetos declarados depois)
+        else if (t=="emission"){
+            std::string nome;
+            in>>nome;
+            auto it=mats.find(nome);
+            if (it==mats.end()) throw std::runtime_error("emission: material nao declarado: "+nome);
+            it->second.ke=col(in);
+        }
         // include arquivo.txt   (relativo ao arquivo atual)
         else if (t=="include"){
             std::string arq;

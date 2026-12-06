@@ -1,4 +1,5 @@
 #include "Texture.h"
+#include "Matrix4.h"
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -76,7 +77,21 @@ void TextureMapping::uv(const Vector3&p,float&u,float&v)const{
     }else{
         constexpr float PI=3.14159265358979323846f;
         const Vector3 n=(p-center).normalized();
-        u=0.5f+std::atan2(n.z,n.x)/(2.f*PI);
-        v=0.5f+std::asin(std::clamp(n.y,-1.f,1.f))/PI;
+        const float x=n.dot(ref), y=n.dot(pole), z=n.dot(ref.cross(pole));
+        u=0.5f+std::atan2(z,x)/(2.f*PI);
+        v=0.5f+std::asin(std::clamp(y,-1.f,1.f))/PI;
+    }
+}
+
+void TextureMapping::transform(const Matrix4&M){
+    if (kind==Planar){
+        origin=M.transformPoint(origin);
+        const Vector3 u=M.transformVector(U), v=M.transformVector(V);
+        sizeU*=u.length(); sizeV*=v.length();   // a escala estica a textura junto
+        U=u.normalized();  V=v.normalized();
+    }else{
+        center=M.transformPoint(center);
+        pole=M.transformVector(pole).normalized();
+        ref =M.transformVector(ref ).normalized();
     }
 }

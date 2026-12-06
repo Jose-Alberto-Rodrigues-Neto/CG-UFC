@@ -15,5 +15,6 @@ public:
     void transform(const Matrix4&M)override{
         point_  = M.transformPoint(point_);
         normal_ = M.transformNormal(normal_);
+        material_.mapping.transform(M);   // a textura acompanha o objeto
     }
 };

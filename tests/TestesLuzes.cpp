@@ -128,6 +128,27 @@ int main()
                                                Material(Color(0, 0, 0), Color(1, 1, 1), Color(1, 1, 1), 1));
         check(pixel(s) == 0, "render: luz atras da superficie -> 0");
     }
+    {
+        // Bulbo: pontual DENTRO de uma esfera. Com sombra normal a esfera
+        // bloqueia a luz (0); com noshadow a luz chega ao chao (255).
+        Scene s = cenaChao();
+        s.objects.push_back(std::make_shared<Sphere>(Vector3(5, 20, 5), 3, Material()));
+        s.lights.push_back(std::make_shared<PointLight>(Vector3(5, 20, 5), Color(1, 1, 1)));
+        s.camera = Camera({5, 10, 25}, {5, 0, 5}, {5, 11, 25}, 1, -1e-3f, 1e-3f, -1e-3f, 1e-3f);
+        const int comSombra = pixel(s);
+        s.objects.back()->castsShadow = false;
+        const int semSombra = pixel(s);
+        // ponto (5,0,5), luz (5,20,5): n.l = 1, sem atenuacao -> 255
+        check(comSombra == 0 && semSombra == 255, "noshadow: bulbo deixa de apagar a propria luz (0 -> 255)");
+    }
+    {
+        // Emissao: chao com ke = (0.5, 0, 0), sem luz nenhuma -> 255*0.5 = 127
+        Scene s = cenaChao();
+        Material m(Color(0, 0, 0), Color(1, 1, 1), Color(0, 0, 0), 1);
+        m.ke = Color(0.5f, 0, 0);
+        s.objects[0] = std::make_shared<Plane>(Vector3(0, 0, 0), Vector3(0, 1, 0), m);
+        check(pixel(s) == 127, "emissao: ke = 0.5 sem luz -> 127");
+    }
 
     std::printf("\n%d/%d verificacoes ok\n", total - falhas, total);
     return falhas == 0 ? 0 : 1;

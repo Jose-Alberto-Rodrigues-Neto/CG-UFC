@@ -9,6 +9,7 @@ void Sphere::transform(const Matrix4&M){
         throw std::runtime_error("esfera: cisalhamento/escala nao uniforme deixariam de ser esfera (use uma malha)");
     center_ = M.transformPoint(center_);
     radius_ = float(radius_*s);
+    material_.mapping.transform(M);   // a textura acompanha o objeto
 }
 
 bool Sphere::intersect(const Ray&ray,float tMin,float tMax,HitRecord&hit)const{

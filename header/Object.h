@@ -26,6 +26,9 @@ public:
 
     // Nome mostrado pelo pick (token "name" na cena).
     std::string name;
+    // false (token "noshadow"): o objeto nao bloqueia raios de sombra. Para
+    // o bulbo que envolve uma luz pontual, que senao a apagaria.
+    bool castsShadow = true;
     // Material editavel pela interface (nullptr se o objeto nao tiver).
     virtual Material* materialPtr(){return nullptr;}
 };

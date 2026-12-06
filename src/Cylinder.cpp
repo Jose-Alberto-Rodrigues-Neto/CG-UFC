@@ -82,6 +82,7 @@ void Cylinder::transform(const Matrix4&M){
     axis_   = M.transformVector(axis_).normalized();
     radius_ = float(radius_*s);
     height_ = float(height_*s);
+    material_.mapping.transform(M);   // a textura acompanha o objeto
 }
 
 bool Cylinder::bounds(Vector3&mn,Vector3&mx)const{

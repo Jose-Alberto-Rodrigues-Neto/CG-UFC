@@ -15,6 +15,10 @@ public:
     std::shared_ptr<const Texture> texture;
     TextureMapping                 mapping;
 
+    // Emissao (token "emission"): cor somada no ponto, sem depender de luz.
+    // Usada para a lampada do planetario parecer acesa. Padrao: nenhuma.
+    Color ke{0,0,0};
+
     Color kaAt(const Vector3& p)const{return texture? ka*texelAt(p) : ka;}
     Color kdAt(const Vector3& p)const{return texture? kd*texelAt(p) : kd;}
     Color texelAt(const Vector3& p)const{

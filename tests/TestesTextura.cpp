@@ -9,6 +9,7 @@
 #include <string>
 
 #include "Material.h"
+#include "Matrix4.h"
 #include "SceneLoader.h"
 #include "Texture.h"
 
@@ -131,6 +132,45 @@ int main()
     }
     for (auto n : {"cg_t_p3.ppm", "cg_t_p6.ppm", "cg_t_ruim.ppm", "cg_t_cena.txt", "cg_t_cena2.txt"})
         fs::remove(dir / n);
+
+    // --------------------------- mapeamento acompanha a transformacao ---------------------------
+    {
+        // esferico em (5,5,5); gira 90 graus em z pelo centro: o polo (+y) vai para -x
+        TextureMapping m;
+        m.kind = TextureMapping::Spherical;
+        m.center = {5, 5, 5};
+        m.transform(Matrix4::rotationAbout('z', 90, {5, 5, 5}));
+        float u, v;
+        m.uv({4, 5, 5}, u, v);
+        check(nearF(v, 1.0f, 1e-3f), "esferico girado 90 em z: polo agora em -x (v = 1)");
+        // o antigo +x (u = 0.5, v = 0.5) foi para +y
+        m.uv({5, 6, 5}, u, v);
+        check(nearF(u, 0.5f, 1e-3f) && nearF(v, 0.5f, 1e-3f), "esferico girado: antigo +x agora em +y (u = v = 0.5)");
+        // translacao leva o centro junto
+        m.transform(Matrix4::translation({10, 0, 0}));
+        m.uv({14, 5, 5}, u, v);
+        check(nearF(v, 1.0f, 1e-3f), "esferico transladado: centro acompanha");
+    }
+    {
+        // planar com ladrilho de 10; escala 2 -> ladrilho de 20
+        TextureMapping m;
+        m.kind = TextureMapping::Planar;
+        m.origin = {0, 0, 0}; m.U = {1, 0, 0}; m.V = {0, 1, 0}; m.sizeU = 10; m.sizeV = 10;
+        m.transform(Matrix4::scaleAbout(2, 2, 2, {0, 0, 0}));
+        float u, v;
+        m.uv({10, 5, 0}, u, v);
+        check(nearF(u, 0.5f) && nearF(v, 0.25f), "planar escalado 2x: (10,5) -> (0.5, 0.25)");
+    }
+    {
+        // padrao (pole +y, ref +x) da o mesmo resultado da formula antiga
+        TextureMapping m;
+        m.kind = TextureMapping::Spherical;
+        float u, v;
+        m.uv({0.3f, -0.4f, 0.8660254f}, u, v);
+        const float uAntigo = 0.5f + std::atan2(0.8660254f, 0.3f) / (2 * 3.14159265f);
+        const float vAntigo = 0.5f + std::asin(-0.4f / std::sqrt(0.09f + 0.16f + 0.75f)) / 3.14159265f;
+        check(nearF(u, uAntigo) && nearF(v, vAntigo), "esferico padrao = formula da F4");
+    }
 
     std::printf("\n%d/%d verificacoes ok\n", total - falhas, total);
     return falhas == 0 ? 0 : 1;
