@@ -33,10 +33,23 @@ if(glfw3_FOUND AND OpenGL_FOUND)
     list(FILTER RAYTRACER_SOURCES EXCLUDE REGEX ".*/Tarefa1\\.cpp$")
     list(FILTER RAYTRACER_SOURCES EXCLUDE REGEX ".*/Tarefa2\\.cpp$")
     list(FILTER RAYTRACER_SOURCES EXCLUDE REGEX ".*/Tarefa3\\.cpp$")
+    list(FILTER RAYTRACER_SOURCES EXCLUDE REGEX ".*/TrabalhoFinal\\.cpp$")
 
     add_executable(raytracer ${RAYTRACER_SOURCES})
     target_include_directories(raytracer PRIVATE "${HEADER_DIR}")
     target_link_libraries(raytracer PRIVATE glfw OpenGL::GL)
+
+    # -----------------------------------------------------------------------
+    # Alvo "trabalho_final": mesmas classes do raytracer, mas com o main de
+    # TrabalhoFinal.cpp (camera Eye/At/Up/d/janela, salva PPM).
+    # -----------------------------------------------------------------------
+    set(TRABALHO_FINAL_SOURCES ${RAYTRACER_SOURCES})
+    list(FILTER TRABALHO_FINAL_SOURCES EXCLUDE REGEX ".*/main\\.cpp$")
+    list(APPEND TRABALHO_FINAL_SOURCES "${SRC_DIR}/TrabalhoFinal.cpp")
+
+    add_executable(trabalho_final ${TRABALHO_FINAL_SOURCES})
+    target_include_directories(trabalho_final PRIVATE "${HEADER_DIR}")
+    target_link_libraries(trabalho_final PRIVATE glfw OpenGL::GL)
 
     # main.cpp resolve o caminho de scenes/scene1.txt a partir do proprio
     # __FILE__, entao nenhuma copia extra de arquivos e necessaria para

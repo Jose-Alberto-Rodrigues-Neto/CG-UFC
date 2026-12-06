@@ -14,4 +14,11 @@ public:
     Color  background{.03f,.04f,.08f};
     std::vector<std::shared_ptr<Object>> objects;
     std::vector<PointLight> lights;
+
+    // Trabalho final: resolucao da imagem (token "resolution") e se a
+    // camera foi dada por eye/at/up/d/window (usada por renderWithCamera).
+    int    width  = 500;
+    int    height = 500;
+    bool   hasViewCamera = false;
+    float  epsilon = 1e-4f;   // token "epsilon"; mesmo padrao do Renderer
 };

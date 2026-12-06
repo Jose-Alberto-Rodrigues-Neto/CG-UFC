@@ -1,9 +1,21 @@
 #include "Camera.h"
 #include <cmath>
+#include <stdexcept>
 
 Camera::Camera():eye_(0,0,0),lookAt_(0,0,-5),up_(0,1,0),fov_(45){updateBasis();}
 
 Camera::Camera(const Vector3&e,const Vector3&l,const Vector3&u,float f):eye_(e),lookAt_(l),up_(u),fov_(f){updateBasis();}
+
+Camera::Camera(const Vector3&e,const Vector3&at,const Vector3&upPoint,float d,
+               float xmin,float xmax,float ymin,float ymax)
+    :eye_(e),lookAt_(at),up_(upPoint-e),fov_(0),
+     d_(d),xmin_(xmin),xmax_(xmax),ymin_(ymin),ymax_(ymax){
+    if (d_<=0.f)                       throw std::runtime_error("Camera: d deve ser > 0");
+    if (xmax_<=xmin_||ymax_<=ymin_)    throw std::runtime_error("Camera: janela invalida (xmax<=xmin ou ymax<=ymin)");
+    if ((eye_-lookAt_).length()<1e-6f) throw std::runtime_error("Camera: Eye e At coincidem");
+    updateBasis();
+    if (u_.length()<1e-6f)             throw std::runtime_error("Camera: Up - Eye paralelo a direcao de visada");
+}
 
 void Camera::updateBasis(){
     w_ = (eye_-lookAt_).normalized();
@@ -35,4 +47,15 @@ Ray Camera::generateRay(int px,int py,int width,int height)const{
     return Ray(eye_,dr);
      */
     return Ray(eye_,(-w_)+u_*(sx*hw)+v_*(sy*hh));
+}
+
+Ray Camera::primaryRay(int col,int lin,int width,int height)const{
+    // Centro do pixel na janela (coordenadas de camera):
+    //   x = xmin + dx/2 + col*dx,   y = ymax - dy/2 - lin*dy,   z = -d
+    float dx = (xmax_-xmin_)/width;
+    float dy = (ymax_-ymin_)/height;
+    float x  = xmin_ + dx*.5f + col*dx;
+    float y  = ymax_ - dy*.5f - lin*dy;
+    // Direcao no mundo: x*i_c + y*j_c - d*k_c
+    return Ray(eye_, u_*x + v_*y - w_*d_);
 }

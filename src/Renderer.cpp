@@ -82,3 +82,13 @@ void Renderer::render(const Scene&s,Framebuffer&fb)const{
         }
     }
 }
+
+void Renderer::renderWithCamera(const Scene&s,Framebuffer&fb)const{
+    for (int lin=0; lin<fb.height(); ++lin){
+        for (int col=0; col<fb.width(); ++col){
+            Ray       r = s.camera.primaryRay(col,lin,fb.width(),fb.height());
+            HitRecord h;
+            fb.setPixel(col,lin,closestHit(s,r,h)?shade(s,r,h):s.background);
+        }
+    }
+}
