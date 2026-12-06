@@ -92,7 +92,21 @@ void Renderer::render(const Scene&s,Framebuffer&fb)const{
     }
 }
 
+Renderer::PickResult Renderer::pick(const Scene&s,int col,int lin,int width,int height)const{
+    PickResult r;
+    if (col<0||lin<0||col>=width||lin>=height) return r;
+    const Ray ray=s.camera.primaryRay(col,lin,width,height);
+    if (!closestHit(s,ray,r.record)) return r;
+    r.hit=true;
+    for (std::size_t k=0;k<s.objects.size();++k)
+        if (s.objects[k].get()==r.record.object){ r.index=int(k); break; }
+    return r;
+}
+
 void Renderer::renderWithCamera(const Scene&s,Framebuffer&fb)const{
+    // Cada linha e independente (Renderer e Scene so sao lidos; cada pixel
+    // e escrito por uma unica iteracao): paraleliza com OpenMP se houver.
+    #pragma omp parallel for schedule(dynamic,4)
     for (int lin=0; lin<fb.height(); ++lin){
         for (int col=0; col<fb.width(); ++col){
             Ray       r = s.camera.primaryRay(col,lin,fb.width(),fb.height());

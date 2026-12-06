@@ -13,5 +13,6 @@ public:
         mn=center_-r; mx=center_+r; return true;
     }
     const char* typeName()const override{return "esfera";}
+    Material* materialPtr()override{return &material_;}
     void transform(const Matrix4&)override;
 };

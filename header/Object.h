@@ -23,4 +23,9 @@ public:
     virtual void transform(const Matrix4&){
         throw std::runtime_error(std::string("transformacao nao suportada para ")+typeName());
     }
+
+    // Nome mostrado pelo pick (token "name" na cena).
+    std::string name;
+    // Material editavel pela interface (nullptr se o objeto nao tiver).
+    virtual Material* materialPtr(){return nullptr;}
 };

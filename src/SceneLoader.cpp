@@ -248,6 +248,11 @@ Scene SceneLoader::loadFromFile(const std::string&arquivoPrincipal){
             if (!in) throw std::runtime_error("Valores faltando ou invalidos apos o token: "+t);
             s.objects.back()->transform(M);
         }
+        // name texto_sem_espacos   (nome do ULTIMO objeto, mostrado pelo pick)
+        else if (t=="name"){
+            if (s.objects.empty()) throw std::runtime_error("name antes de qualquer objeto");
+            in>>s.objects.back()->name;
+        }
         // include arquivo.txt   (relativo ao arquivo atual)
         else if (t=="include"){
             std::string arq;

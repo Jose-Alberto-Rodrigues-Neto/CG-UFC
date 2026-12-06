@@ -51,6 +51,12 @@ if(glfw3_FOUND AND OpenGL_FOUND)
     target_include_directories(trabalho_final PRIVATE "${HEADER_DIR}")
     target_link_libraries(trabalho_final PRIVATE glfw OpenGL::GL)
 
+    # OpenMP (opcional): paraleliza o loop de linhas de renderWithCamera.
+    find_package(OpenMP QUIET)
+    if(OpenMP_CXX_FOUND)
+        target_link_libraries(trabalho_final PRIVATE OpenMP::OpenMP_CXX)
+    endif()
+
     # main.cpp resolve o caminho de scenes/scene1.txt a partir do proprio
     # __FILE__, entao nenhuma copia extra de arquivos e necessaria para
     # rodar a partir da raiz do projeto ou do diretorio de build.
@@ -202,3 +208,27 @@ add_executable(testes_projecoes
         "${SRC_DIR}/Camera.cpp"
 )
 target_include_directories(testes_projecoes PRIVATE "${HEADER_DIR}")
+
+# Testes do pick (F7).
+add_executable(testes_pick
+        "${CMAKE_SOURCE_DIR}/tests/TestesPick.cpp"
+        "${SRC_DIR}/Vector3.cpp"
+        "${SRC_DIR}/Ray.cpp"
+        "${SRC_DIR}/Color.cpp"
+        "${SRC_DIR}/Material.cpp"
+        "${SRC_DIR}/Texture.cpp"
+        "${SRC_DIR}/Sphere.cpp"
+        "${SRC_DIR}/Plane.cpp"
+        "${SRC_DIR}/Cylinder.cpp"
+        "${SRC_DIR}/Cone.cpp"
+        "${SRC_DIR}/Mesh.cpp"
+        "${SRC_DIR}/Matrix4.cpp"
+        "${SRC_DIR}/Quaternion.cpp"
+        "${SRC_DIR}/Camera.cpp"
+        "${SRC_DIR}/Janela.cpp"
+        "${SRC_DIR}/PointLight.cpp"
+        "${SRC_DIR}/Framebuffer.cpp"
+        "${SRC_DIR}/Renderer.cpp"
+        "${SRC_DIR}/SceneLoader.cpp"
+)
+target_include_directories(testes_pick PRIVATE "${HEADER_DIR}")

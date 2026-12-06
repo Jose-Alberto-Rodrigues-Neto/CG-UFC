@@ -18,4 +18,13 @@ public:
     // (erro de float na interseção gera "shadow acne").
     void  setEpsilon(float e){eps_=e;}
     float epsilon()const{return eps_;}
+
+    // Pick (requisito 5.1): lanca o raio primario do pixel (col, lin) de uma
+    // imagem width x height e devolve o objeto mais proximo atingido.
+    struct PickResult{
+        bool      hit   = false;
+        int       index = -1;       // posicao em scene.objects
+        HitRecord record;
+    };
+    PickResult pick(const Scene&,int col,int lin,int width,int height)const;
 };

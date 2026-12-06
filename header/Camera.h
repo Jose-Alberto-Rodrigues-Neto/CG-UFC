@@ -31,6 +31,10 @@ private:
     Projection projection_ = Projection::Perspective;
     Vector3    obliqueDir_{0,0,-1};   // D em coordenadas de camera
 public:
+    float      obliqueBeta_ = 45.f, obliqueAlpha_ = 45.f;  // ultimos angulos dados
+    Vector3 upPoint()const{return eye_+up_;}   // valido para o construtor com Up point
+    float obliqueBeta ()const{return obliqueBeta_;}
+    float obliqueAlpha()const{return obliqueAlpha_;}
     void setPerspective(){projection_=Projection::Perspective;}
     void setOrthographic(){projection_=Projection::Orthographic;}
     void setOblique(float betaGraus,float alphaGraus);

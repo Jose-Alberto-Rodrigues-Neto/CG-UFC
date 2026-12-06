@@ -83,6 +83,8 @@ void Camera::setOblique(float betaGraus,float alphaGraus){
     constexpr float PI=3.14159265358979323846f;
     const float L=1.f/std::tan(betaGraus*PI/180.f);
     const float a=alphaGraus*PI/180.f;
-    obliqueDir_ = Vector3(-L*std::cos(a), -L*std::sin(a), -1.f);
-    projection_ = Projection::Oblique;
+    obliqueDir_   = Vector3(-L*std::cos(a), -L*std::sin(a), -1.f);
+    obliqueBeta_  = betaGraus;
+    obliqueAlpha_ = alphaGraus;
+    projection_   = Projection::Oblique;
 }
