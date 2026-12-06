@@ -1,0 +1,2 @@
+Dear ImGui 1.92.9 (https://github.com/ocornut/imgui), tag v1.92.9, commit 01380c5.
+Copiados so o nucleo e os backends GLFW + OpenGL2, sem alteracoes. Licenca MIT em LICENSE.txt.
