@@ -1,0 +1,9 @@
+# F6 - projecao obliqua cabinet (tg beta = 2, L = 1/2, profundidade a 45 graus)
+eye 210 90 430
+at  210 90 150
+up  210 190 430
+d   100
+window -215 215 -215 215
+projection oblique 63.434949 45
+resolution 500 500
+include galeria/base.txt

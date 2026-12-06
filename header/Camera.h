@@ -17,6 +17,26 @@ class Camera{
     float   d_    = 1.f;
     float   xmin_ = -1.f, xmax_ = 1.f, ymin_ = -1.f, ymax_ = 1.f;
 public:
+    // Trabalho final (cap. 5.1 e 5.8): tipo de projecao.
+    //  Perspective : raios saem do olho e passam pela janela em z_c = -d.
+    //  Orthographic: raios paralelos a -k, saindo de (x, y) da janela no
+    //                plano do olho (a janela e medida em unidades do mundo).
+    //  Oblique     : raios paralelos a D = (-L cos a, -L sin a, -1) (camera),
+    //                L = 1/tg(beta), beta = angulo entre projetor e plano;
+    //                o plano por At (p0 = |Eye-At|) nao se desloca; um ponto
+    //                a profundidade p aparece deslocado L*(p - p0) na direcao a.
+    //                Cavaleira: beta = 45 (L = 1); cabinet: L = 1/2.
+    enum class Projection{Perspective,Orthographic,Oblique};
+private:
+    Projection projection_ = Projection::Perspective;
+    Vector3    obliqueDir_{0,0,-1};   // D em coordenadas de camera
+public:
+    void setPerspective(){projection_=Projection::Perspective;}
+    void setOrthographic(){projection_=Projection::Orthographic;}
+    void setOblique(float betaGraus,float alphaGraus);
+    Projection projection()const{return projection_;}
+    const Vector3& obliqueDirection()const{return obliqueDir_;}
+
     Camera();
     Camera(const Vector3&,const Vector3&,const Vector3&,float);
     // eye, at, upPoint, d, xmin, xmax, ymin, ymax

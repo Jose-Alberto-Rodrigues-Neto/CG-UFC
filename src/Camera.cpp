@@ -56,6 +56,33 @@ Ray Camera::primaryRay(int col,int lin,int width,int height)const{
     float dy = (ymax_-ymin_)/height;
     float x  = xmin_ + dx*.5f + col*dx;
     float y  = ymax_ - dy*.5f - lin*dy;
-    // Direcao no mundo: x*i_c + y*j_c - d*k_c
-    return Ray(eye_, u_*x + v_*y - w_*d_);
+    switch (projection_){
+    case Projection::Orthographic:
+        // Origem no plano do olho, direcao -k_c para todos os pixels.
+        return Ray(eye_ + u_*x + v_*y, -w_);
+    case Projection::Oblique:{
+        // Referencia: o plano que passa por At (profundidade p0 = |Eye-At|)
+        // nao se desloca, para a cena continuar centrada ao trocar de
+        // projecao. O raio passa por (x, y, -p0) e sai do plano do olho:
+        // origem = ref - D*p0 (D tem componente -1 em k_c).
+        const float   p0  = (eye_-lookAt_).length();
+        const Vector3 Dw  = u_*obliqueDir_.x + v_*obliqueDir_.y + w_*obliqueDir_.z;
+        const Vector3 ref = eye_ + u_*x + v_*y - w_*p0;
+        return Ray(ref - Dw*p0, Dw);
+    }
+    case Projection::Perspective:
+    default:
+        // Direcao no mundo: x*i_c + y*j_c - d*k_c
+        return Ray(eye_, u_*x + v_*y - w_*d_);
+    }
+}
+
+void Camera::setOblique(float betaGraus,float alphaGraus){
+    if (betaGraus<=0.f||betaGraus>=90.f)
+        throw std::runtime_error("Obliqua: beta (angulo projetor-plano) deve estar em (0, 90) graus");
+    constexpr float PI=3.14159265358979323846f;
+    const float L=1.f/std::tan(betaGraus*PI/180.f);
+    const float a=alphaGraus*PI/180.f;
+    obliqueDir_ = Vector3(-L*std::cos(a), -L*std::sin(a), -1.f);
+    projection_ = Projection::Oblique;
 }

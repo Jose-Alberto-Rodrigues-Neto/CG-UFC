@@ -8,6 +8,7 @@
 #include "Quaternion.h"
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <map>
 #include <stdexcept>
 
@@ -49,11 +50,8 @@ static Material mat(std::istream&i,const MaterialMap&mats){
     return Material(ka,kd,ks,n);
 }
 
-Scene SceneLoader::loadFromFile(const std::string&f){
-    std::ifstream in(f);
-    if(!in) throw std::runtime_error("Nao abriu: "+f);
+Scene SceneLoader::loadFromFile(const std::string&arquivoPrincipal){
     Scene s;
-    std::string t;
 
     // Camera do trabalho final: montada no fim, depois de ler todos os
     // tokens eye/at/up/d/window (em qualquer ordem).
@@ -63,6 +61,16 @@ Scene SceneLoader::loadFromFile(const std::string&f){
 
     MaterialMap mats;   // materiais nomeados (token "material")
 
+    std::string projTipo="perspective";   // token "projection"
+    float       projBeta=45.f, projAlpha=45.f;
+
+    // Le um arquivo de cena; "include outro.txt" le outro arquivo no mesmo
+    // estado (caminho relativo ao arquivo atual). Profundidade limitada.
+    std::function<void(const std::string&,int)> parseFile=[&](const std::string&f,int nivel){
+    if (nivel>8) throw std::runtime_error("include aninhado demais (ciclo?): "+f);
+    std::ifstream in(f);
+    if(!in) throw std::runtime_error("Nao abriu: "+f);
+    std::string t;
     while(in>>t){
         if(t[0] == '#'){
             std::string line;
@@ -130,6 +138,13 @@ Scene SceneLoader::loadFromFile(const std::string&f){
         else if (t=="window"){ in>>xmin>>xmax>>ymin>>ymax; }    // xmin xmax ymin ymax
         else if (t=="resolution"){ in>>s.width>>s.height; }
         else if (t=="epsilon")   { in>>s.epsilon; }
+        // projection perspective | orthographic | oblique beta_graus alpha_graus
+        else if (t=="projection"){
+            in>>projTipo;
+            if (projTipo=="oblique") in>>projBeta>>projAlpha;
+            else if (projTipo!="perspective"&&projTipo!="orthographic")
+                throw std::runtime_error("projection deve ser perspective, orthographic ou oblique");
+        }
         else if (t=="plane"){
             auto p=v3(in),nrm=v3(in);
             auto m=mat(in,mats);
@@ -233,16 +248,28 @@ Scene SceneLoader::loadFromFile(const std::string&f){
             if (!in) throw std::runtime_error("Valores faltando ou invalidos apos o token: "+t);
             s.objects.back()->transform(M);
         }
+        // include arquivo.txt   (relativo ao arquivo atual)
+        else if (t=="include"){
+            std::string arq;
+            in>>arq;
+            std::filesystem::path p(arq);
+            if (p.is_relative()) p=std::filesystem::path(f).parent_path()/p;
+            parseFile(p.string(),nivel+1);
+        }
         else throw std::runtime_error("Token desconhecido: "+t);
 
         if(!in) throw std::runtime_error("Valores faltando ou invalidos apos o token: "+t);
     }
+    };
+    parseFile(arquivoPrincipal,0);
 
     if (hasEye||hasAt||hasUp){
         if(!(hasEye&&hasAt&&hasUp))
             throw std::runtime_error("Camera incompleta: informe eye, at e up");
         s.camera        = Camera(eye,at,upPoint,d,xmin,xmax,ymin,ymax);
         s.hasViewCamera = true;
+        if      (projTipo=="orthographic") s.camera.setOrthographic();
+        else if (projTipo=="oblique")      s.camera.setOblique(projBeta,projAlpha);
     }
     if (s.width<=0||s.height<=0) throw std::runtime_error("resolution deve ser positiva");
     return s;

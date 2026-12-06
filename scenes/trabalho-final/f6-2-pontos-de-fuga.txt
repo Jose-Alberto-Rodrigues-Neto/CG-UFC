@@ -1,0 +1,8 @@
+# F6 - perspectiva com 2 pontos de fuga: visada horizontal e obliqua a x e z (verticais continuam paralelas)
+eye 385 90 320
+at  150 90 110
+up  385 190 320
+d   100
+window -80 80 -80 80
+resolution 500 500
+include galeria/base.txt

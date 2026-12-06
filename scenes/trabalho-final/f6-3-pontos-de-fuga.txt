@@ -1,0 +1,8 @@
+# F6 - perspectiva com 3 pontos de fuga: visada de cima, obliqua aos tres eixos
+eye 385 300 320
+at  170 40 110
+up  385 400 320
+d   100
+window -80 80 -80 80
+resolution 500 500
+include galeria/base.txt

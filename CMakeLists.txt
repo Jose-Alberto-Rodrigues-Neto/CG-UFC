@@ -193,3 +193,12 @@ add_executable(testes_luzes
         "${SRC_DIR}/Renderer.cpp"
 )
 target_include_directories(testes_luzes PRIVATE "${HEADER_DIR}")
+
+# Testes das projecoes (F6).
+add_executable(testes_projecoes
+        "${CMAKE_SOURCE_DIR}/tests/TestesProjecoes.cpp"
+        "${SRC_DIR}/Vector3.cpp"
+        "${SRC_DIR}/Ray.cpp"
+        "${SRC_DIR}/Camera.cpp"
+)
+target_include_directories(testes_projecoes PRIVATE "${HEADER_DIR}")
