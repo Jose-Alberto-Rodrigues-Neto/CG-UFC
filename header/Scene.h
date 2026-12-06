@@ -5,6 +5,8 @@
 #include "Janela.h"
 #include "Object.h"
 #include "PointLight.h"
+#include "SpotLight.h"
+#include "DirectionalLight.h"
 
 class Scene{
 public:
@@ -13,7 +15,8 @@ public:
     Color  ambientLight{.1f,.1f,.1f};
     Color  background{.03f,.04f,.08f};
     std::vector<std::shared_ptr<Object>> objects;
-    std::vector<PointLight> lights;
+    // Trabalho final: fontes de qualquer tipo (pontual, spot, direcional).
+    std::vector<std::shared_ptr<Light>> lights;
 
     // Trabalho final: resolucao da imagem (token "resolution") e se a
     // camera foi dada por eye/at/up/d/window (usada por renderWithCamera).

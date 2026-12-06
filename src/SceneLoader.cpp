@@ -85,8 +85,37 @@ Scene SceneLoader::loadFromFile(const std::string&f){
         else if (t=="light"){
             auto p=v3(in);
             auto c=col(in);
-            s.lights.emplace_back(p,c);
-        }else if (t=="sphere"){
+            s.lights.push_back(std::make_shared<PointLight>(p,c));
+        }
+        // spotlight  posicao(3)  direcao_do_eixo(3)  abertura_graus  expoente  I(3)
+        else if (t=="spotlight"){
+            auto  p=v3(in),ax=v3(in);
+            float ang,e;
+            in>>ang>>e;
+            auto  c=col(in);
+            if (!in) throw std::runtime_error("Valores faltando ou invalidos apos o token: spotlight");
+            s.lights.push_back(std::make_shared<SpotLight>(p,ax,ang,e,c));
+        }
+        // dirlight  direcao_em_que_a_luz_viaja(3)  I(3)
+        else if (t=="dirlight"){
+            auto D=v3(in);
+            auto c=col(in);
+            if (!in) throw std::runtime_error("Valores faltando ou invalidos apos o token: dirlight");
+            s.lights.push_back(std::make_shared<DirectionalLight>(D,c));
+        }
+        // attenuation a b c  -> 1/(a + b d + c d^2) na ULTIMA luz pontual ou spot
+        else if (t=="attenuation"){
+            Attenuation at;
+            in>>at.a>>at.b>>at.c;
+            if (!in) throw std::runtime_error("Valores faltando ou invalidos apos o token: attenuation");
+            if (at.a<0||at.b<0||at.c<0||at.a+at.b+at.c<=0)
+                throw std::runtime_error("attenuation: coeficientes devem ser >= 0 e nao todos nulos");
+            if (s.lights.empty()) throw std::runtime_error("attenuation antes de qualquer luz");
+            if      (auto pl=std::dynamic_pointer_cast<PointLight>(s.lights.back())) pl->attenuation=at;
+            else if (auto sl=std::dynamic_pointer_cast<SpotLight >(s.lights.back())) sl->attenuation=at;
+            else throw std::runtime_error("attenuation nao se aplica a luz direcional");
+        }
+        else if (t=="sphere"){
             auto c=v3(in);
             float r;
             in>>r;

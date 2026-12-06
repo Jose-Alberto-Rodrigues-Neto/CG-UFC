@@ -174,3 +174,22 @@ add_executable(testes_textura
         "${SRC_DIR}/SceneLoader.cpp"
 )
 target_include_directories(testes_textura PRIVATE "${HEADER_DIR}")
+
+# Testes das luzes (F5), passando pelo Renderer (imagens 1x1, sem janela).
+add_executable(testes_luzes
+        "${CMAKE_SOURCE_DIR}/tests/TestesLuzes.cpp"
+        "${SRC_DIR}/Vector3.cpp"
+        "${SRC_DIR}/Ray.cpp"
+        "${SRC_DIR}/Color.cpp"
+        "${SRC_DIR}/Material.cpp"
+        "${SRC_DIR}/Texture.cpp"
+        "${SRC_DIR}/Sphere.cpp"
+        "${SRC_DIR}/Plane.cpp"
+        "${SRC_DIR}/Matrix4.cpp"
+        "${SRC_DIR}/Camera.cpp"
+        "${SRC_DIR}/Janela.cpp"
+        "${SRC_DIR}/PointLight.cpp"
+        "${SRC_DIR}/Framebuffer.cpp"
+        "${SRC_DIR}/Renderer.cpp"
+)
+target_include_directories(testes_luzes PRIVATE "${HEADER_DIR}")

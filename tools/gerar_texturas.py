@@ -7,6 +7,8 @@ Só usa a biblioteca padrão. Resultado determinístico (semente fixa).
 - grade.ppm    (512x256): mapa equiretangular com meridianos a cada 30 graus e
   paralelos a cada 30 graus; hemisfério norte azul, sul verde, meridiano 0
   vermelho. Serve para conferir o mapeamento esférico.
+- quadro.ppm   (320x200): pintura abstrata (céu, sol, colinas) com moldura,
+  para o quadro da galeria.
 """
 import math
 import os
@@ -61,6 +63,29 @@ def grade():
     salvar("grade.ppm", w, h, pixel)
 
 
+def quadro():
+    """Quadro abstrato 320x200: ceu em degrade, sol, duas colinas e moldura."""
+    w, h = 320, 200
+    moldura = 10
+
+    def pixel(x, y):
+        if x < moldura or y < moldura or x >= w - moldura or y >= h - moldura:
+            return (110, 75, 35)                          # moldura de madeira
+        t = y / h
+        cor = (40 + 200 * t, 60 + 110 * t, 140 - 40 * t)  # ceu: azul -> laranja
+        if (x - 215) ** 2 + (y - 95) ** 2 < 32 ** 2:
+            cor = (250, 210, 90)                          # sol
+        colina1 = 140 + 22 * math.sin(x / 38.0)
+        colina2 = 160 + 14 * math.sin(x / 23.0 + 1.3)
+        if y > colina1:
+            cor = (60, 110, 70)
+        if y > colina2:
+            cor = (35, 75, 50)
+        return cor
+    salvar("quadro.ppm", w, h, pixel)
+
+
 if __name__ == "__main__":
     ladrilho()
     grade()
+    quadro()

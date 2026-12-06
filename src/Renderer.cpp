@@ -20,15 +20,16 @@ bool Renderer::closestHit(const Scene&s,const Ray&r,HitRecord&hit)const{
     return found;
 }
 
-bool Renderer::isInShadow(const Scene&s,const Vector3&p,const Vector3&n,const PointLight&l)const{
+bool Renderer::isInShadow(const Scene&s,const Vector3&p,const Vector3&n,const LightSample&l)const{
  // STUDENT TODO 4: raio de sombra.
-    Vector3 d    = l.position()-p;
-    float   dist = d.length();
-    Ray     sr(p+n*eps_,d/dist);
-    
+    // Vale para os tres tipos: a pontual e o spot dao a distancia ate a
+    // fonte; a direcional da distancia infinita (qualquer objeto bloqueia).
+    Ray   sr(p+n*eps_,l.L);
+    float tMax = std::isfinite(l.distance) ? l.distance-eps_
+                                           : std::numeric_limits<float>::infinity();
     for (const auto&o:s.objects){
         HitRecord h;
-        if(o->intersect(sr,eps_,dist-eps_,h)) return true;
+        if(o->intersect(sr,eps_,tMax,h)) return true;
     }
     return false;
 }
@@ -43,14 +44,19 @@ Color Renderer::shade(const Scene&s, const Ray& r, const HitRecord& h)const{
     Vector3 N        = h.normal.normalized();
     Vector3 V        = (-r.direction).normalized();
     
-    for (const auto&l:s.lights){
+    for (const auto&light:s.lights){
+        LightSample l;
+        if (!light->illuminate(h.point,l)) continue;   // ex.: fora do cone do spot
+        const Vector3 L     = l.L;
+        const float   ndotl = N.dot(L);
+        // Fonte atras da superficie: nem difusa nem especular (antes o
+        // especular podia "vazar" quando n.l < 0).
+        if (ndotl<=0.f) continue;
         if (isInShadow(s,h.point,N,l)) continue;
-        Vector3 L     = (l.position() - h.point).normalized();
-        float   ndotl = std::max(0.f,N.dot(L));
-        Color   diff  = (kd*l.intensity())*ndotl;
-        Vector3 R     = (2.f*N.dot(L)*N - L).normalized();
+        Color   diff  = (kd*l.intensity)*ndotl;
+        Vector3 R     = (2.f*ndotl*N - L).normalized();
         float   rv    = std::max(0.f,R.dot(V));
-        Color   spec  = (m.ks*l.intensity())*std::pow(rv,m.shininess);
+        Color   spec  = (m.ks*l.intensity)*std::pow(rv,m.shininess);
         out          += diff + spec;
     }
     return out.clamped();
