@@ -18,6 +18,7 @@
 #include "Framebuffer.h"
 #include "Renderer.h"
 #include "Display.h"
+#include "OctantCheck.h"
 
 namespace fs = std::filesystem;
 
@@ -54,6 +55,18 @@ int main(int argc, char* argv[])
         {
             std::cerr << "A cena precisa dos tokens eye, at e up (camera do trabalho final).\n";
             return 1;
+        }
+
+        // Requisito 1.2: primeiro octante (so avisa; a cena final deve passar).
+        auto problems = checkFirstOctant(scene);
+        if (problems.empty())
+        {
+            std::cout << "Primeiro octante: ok (" << scene.objects.size() << " objetos)\n";
+        }
+        else
+        {
+            std::cout << "AVISO - fora do primeiro octante:\n";
+            for (const auto& p : problems) std::cout << "  " << p << "\n";
         }
 
         if (outFile.empty())

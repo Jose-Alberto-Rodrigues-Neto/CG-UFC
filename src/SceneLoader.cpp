@@ -1,6 +1,10 @@
 #include "SceneLoader.h"
 #include "Sphere.h"
 #include "Plane.h"
+#include "Cylinder.h"
+#include "Cone.h"
+#include "Mesh.h"
+#include <filesystem>
 #include <fstream>
 #include <stdexcept>
 
@@ -14,6 +18,14 @@ static Color col(std::istream&i){
     float r,g,b;
     i>>r>>g>>b;
     return{r,g,b};
+}
+
+// ka kd ks brilho
+static Material mat(std::istream&i){
+    auto ka=col(i),kd=col(i),ks=col(i);
+    float n;
+    i>>n;
+    return Material(ka,kd,ks,n);
 }
 
 Scene SceneLoader::loadFromFile(const std::string&f){
@@ -74,6 +86,34 @@ Scene SceneLoader::loadFromFile(const std::string&f){
             float n;
             in>>n;
             s.objects.push_back(std::make_shared<Plane>(p,nrm,Material(ka,kd,ks,n)));
+        }
+        // cylinder|cone  base(x y z)  eixo(x y z)  R  H  tampa(0/1)  ka kd ks brilho
+        else if (t=="cylinder"||t=="cone"){
+            auto  c=v3(in),ax=v3(in);
+            float r,h;
+            int   capped;
+            in>>r>>h>>capped;
+            auto  m=mat(in);
+            if (!in) throw std::runtime_error("Valores faltando ou invalidos apos o token: "+t);
+            if (t=="cylinder") s.objects.push_back(std::make_shared<Cylinder>(c,ax,r,h,capped!=0,m));
+            else               s.objects.push_back(std::make_shared<Cone>(c,ax,r,h,capped!=0,m));
+        }
+        // mesh arquivo.obj ka kd ks brilho   (caminho relativo ao arquivo da cena)
+        else if (t=="mesh"){
+            std::string path;
+            in>>path;
+            auto m=mat(in);
+            if (!in) throw std::runtime_error("Valores faltando ou invalidos apos o token: mesh");
+            std::filesystem::path p(path);
+            if (p.is_relative()) p=std::filesystem::path(f).parent_path()/p;
+            s.objects.push_back(std::make_shared<Mesh>(Mesh::fromOBJ(p.string(),m)));
+        }
+        // box min(x y z) max(x y z) ka kd ks brilho   (malha de 12 triangulos)
+        else if (t=="box"){
+            auto a=v3(in),b=v3(in);
+            auto m=mat(in);
+            if (!in) throw std::runtime_error("Valores faltando ou invalidos apos o token: box");
+            s.objects.push_back(std::make_shared<Mesh>(Mesh::box(a,b,m)));
         }
         else throw std::runtime_error("Token desconhecido: "+t);
 

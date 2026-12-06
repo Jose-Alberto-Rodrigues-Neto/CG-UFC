@@ -10,4 +10,5 @@ class Plane: public Object{
 public:
     Plane(const Vector3&,const Vector3&,const Material&);
     bool intersect(const Ray&,float,float,HitRecord&)const override;
+    const char* typeName()const override{return "plano";}
 };
