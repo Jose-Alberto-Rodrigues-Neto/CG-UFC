@@ -28,6 +28,9 @@ public:
     /// Cabinet projection: tan(beta) = 2, depths are halved (L = 1/2).
     [[nodiscard]] static ObliqueProjection cabinet(Degrees alpha);
 
+    [[nodiscard]] static Degrees cavalierBeta();
+    [[nodiscard]] static Degrees cabinetBeta();
+
     [[nodiscard]] Degrees beta() const { return beta_; }
     [[nodiscard]] Degrees alpha() const { return alpha_; }
     /// Projector direction D in camera coordinates.

@@ -22,13 +22,20 @@ ObliqueProjection::ObliqueProjection(Degrees beta, Degrees alpha) : beta_(beta),
     direction_ = Vec3f{-depthShift * std::cos(a), -depthShift * std::sin(a), -1.0f};
 }
 
+Degrees ObliqueProjection::cavalierBeta() {
+    return kCavalierBeta;
+}
+
+Degrees ObliqueProjection::cabinetBeta() {
+    return Degrees{std::atan(kCabinetTangent) * 180.0 / kPi<double>};
+}
+
 ObliqueProjection ObliqueProjection::cavalier(Degrees alpha) {
-    return ObliqueProjection(kCavalierBeta, alpha);
+    return ObliqueProjection(cavalierBeta(), alpha);
 }
 
 ObliqueProjection ObliqueProjection::cabinet(Degrees alpha) {
-    const double betaRadians = std::atan(kCabinetTangent);
-    return ObliqueProjection(Degrees{betaRadians * 180.0 / kPi<double>}, alpha);
+    return ObliqueProjection(cabinetBeta(), alpha);
 }
 
 } // namespace cg
