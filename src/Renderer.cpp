@@ -110,9 +110,23 @@ void Renderer::renderWithCamera(const Scene&s,Framebuffer&fb)const{
     #pragma omp parallel for schedule(dynamic,4)
     for (int lin=0; lin<fb.height(); ++lin){
         for (int col=0; col<fb.width(); ++col){
-            Ray       r = s.camera.primaryRay(col,lin,fb.width(),fb.height());
-            HitRecord h;
-            fb.setPixel(col,lin,closestHit(s,r,h)?shade(s,r,h):s.background);
+            if (s.samples<=1){
+                // um raio pelo centro do pixel (caminho original)
+                Ray       r = s.camera.primaryRay(col,lin,fb.width(),fb.height());
+                HitRecord h;
+                fb.setPixel(col,lin,closestHit(s,r,h)?shade(s,r,h):s.background);
+                continue;
+            }
+            // Antialiasing: grade n x n de sub-pixels, media das cores.
+            const int n=s.samples;
+            Color soma;
+            for (int a=0;a<n;++a)
+                for (int b=0;b<n;++b){
+                    Ray r = s.camera.primaryRayAt(col+(b+.5f)/n, lin+(a+.5f)/n, fb.width(), fb.height());
+                    HitRecord h;
+                    soma += closestHit(s,r,h)?shade(s,r,h):s.background;
+                }
+            fb.setPixel(col,lin,soma*(1.f/float(n*n)));
         }
     }
 }

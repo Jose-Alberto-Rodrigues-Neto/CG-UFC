@@ -6,4 +6,5 @@ up  385 240 320
 d   100
 window -77 77 -77 77
 resolution 500 500
+samples 3
 include museu/base.txt

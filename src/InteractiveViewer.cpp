@@ -33,6 +33,10 @@ struct Estado{
     std::vector<char> luzLigada;           // vector<bool> nao funciona com Checkbox
     bool      sujo = true;
     double    tempoRender = 0;
+    // Antialiasing: desligado durante a interacao (1 raio por pixel); ligado,
+    // usa o "samples" da cena (ou 3 se a cena nao definir).
+    int       samplesFinal = 3;
+    bool      antialias = false;
     std::string mensagem;
 
     // camera editavel
@@ -50,6 +54,7 @@ struct Estado{
     explicit Estado(Scene& s):scene(s),fb(s.width,s.height),todasLuzes(s.lights),
         luzLigada(s.lights.size(),1){
         renderer.setEpsilon(s.epsilon);
+        if (s.samples>1) samplesFinal=s.samples;
         const Camera& c=s.camera;
         const Vector3 e=c.getEye(), a=c.at(), u=c.upPoint();
         eye[0]=e.x; eye[1]=e.y; eye[2]=e.z;
@@ -80,6 +85,7 @@ struct Estado{
         scene.lights.clear();
         for (std::size_t k=0;k<todasLuzes.size();++k)
             if (luzLigada[k]) scene.lights.push_back(todasLuzes[k]);
+        scene.samples = antialias ? samplesFinal : 1;
         const auto t0=std::chrono::steady_clock::now();
         renderer.renderWithCamera(scene,fb);
         tempoRender=std::chrono::duration<double>(std::chrono::steady_clock::now()-t0).count();
@@ -254,6 +260,9 @@ void InteractiveViewer::run(Scene& scene,const std::string& titulo,const Options
         ImGui::SetNextWindowSize(ImVec2(float(PAINEL),float(winH)));
         ImGui::Begin("Controles",nullptr,ImGuiWindowFlags_NoMove|ImGuiWindowFlags_NoResize|ImGuiWindowFlags_NoCollapse);
         ImGui::Text("Ray casting %d x %d: %.2f s", W, H, st.tempoRender);
+        char rotuloAA[64];
+        std::snprintf(rotuloAA,sizeof rotuloAA,"Antialiasing (%dx%d raios/pixel, lento)",st.samplesFinal,st.samplesFinal);
+        if (ImGui::Checkbox(rotuloAA,&st.antialias)) st.sujo=true;
         if (ImGui::Button("Salvar imagem (PPM)")){
             try{
                 std::filesystem::path p(op.savePath);

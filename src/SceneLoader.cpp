@@ -138,6 +138,10 @@ Scene SceneLoader::loadFromFile(const std::string&arquivoPrincipal){
         else if (t=="window"){ in>>xmin>>xmax>>ymin>>ymax; }    // xmin xmax ymin ymax
         else if (t=="resolution"){ in>>s.width>>s.height; }
         else if (t=="epsilon")   { in>>s.epsilon; }
+        else if (t=="samples")   {
+            in>>s.samples;
+            if (in && (s.samples<1||s.samples>8)) throw std::runtime_error("samples deve estar entre 1 e 8");
+        }
         // projection perspective | orthographic | oblique beta_graus alpha_graus
         else if (t=="projection"){
             in>>projTipo;

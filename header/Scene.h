@@ -24,4 +24,5 @@ public:
     int    height = 500;
     bool   hasViewCamera = false;
     float  epsilon = 1e-4f;   // token "epsilon"; mesmo padrao do Renderer
+    int    samples = 1;       // token "samples N": N x N raios por pixel (antialiasing)
 };

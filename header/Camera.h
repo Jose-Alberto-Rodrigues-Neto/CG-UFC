@@ -52,6 +52,11 @@ public:
     // Raio primario (perspectiva) pelo centro do pixel (col, lin) de uma
     // imagem width x height; lin = 0 e a linha de cima.
     Ray primaryRay(int,int,int,int)const;
+    // Raio por um ponto qualquer do pixel (fx = col + fracao, fy = lin + fracao),
+    // para antialiasing por supersampling.
+    Ray primaryRayAt(float fx,float fy,int width,int height)const;
+    // Raio pelo ponto (x, y) da janela, conforme a projecao.
+    Ray rayThroughWindow(float x,float y)const;
 
     const Vector3& at()const{return lookAt_;}
     const Vector3& i ()const{return u_;}

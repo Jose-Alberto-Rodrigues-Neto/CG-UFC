@@ -56,6 +56,17 @@ Ray Camera::primaryRay(int col,int lin,int width,int height)const{
     float dy = (ymax_-ymin_)/height;
     float x  = xmin_ + dx*.5f + col*dx;
     float y  = ymax_ - dy*.5f - lin*dy;
+    return rayThroughWindow(x,y);
+}
+
+Ray Camera::primaryRayAt(float fx,float fy,int width,int height)const{
+    // (fx, fy) contínuos: fx = col + fracao, fy = lin + fracao (antialiasing).
+    const float dx = (xmax_-xmin_)/width;
+    const float dy = (ymax_-ymin_)/height;
+    return rayThroughWindow(xmin_ + fx*dx, ymax_ - fy*dy);
+}
+
+Ray Camera::rayThroughWindow(float x,float y)const{
     switch (projection_){
     case Projection::Orthographic:
         // Origem no plano do olho, direcao -k_c para todos os pixels.
