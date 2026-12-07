@@ -1,0 +1,10 @@
+# F8 (museu) - projecao obliqua cavaleira do foguete (desenho tecnico: face frontal em verdadeira grandeza, profundidade sobe para a esquerda a 45 graus sem reducao; plano de referencia pelo eixo do foguete; d = 150 e o plano de corte anterior, 40 a frente do eixo)
+eye 335 80 300
+at  335 80 110
+up  335 180 300
+d   150
+window -88 88 -88 88
+projection oblique 45 135
+resolution 500 500
+samples 2
+include museu/base.txt

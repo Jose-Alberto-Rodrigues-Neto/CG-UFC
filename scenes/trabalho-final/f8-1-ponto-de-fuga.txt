@@ -1,0 +1,9 @@
+# F8 (museu) - perspectiva com 1 ponto de fuga: visada paralela a z, parede do fundo paralela ao plano de projecao
+eye 210 110 325
+at  210 110 100
+up  210 210 325
+d   100
+window -80 80 -80 80
+resolution 500 500
+samples 2
+include museu/base.txt

@@ -63,6 +63,8 @@ box  10 5 20     20 205 330    use gesso
 name parede_esquerda
 box  400 5 20    410 205 330   use gesso
 name parede_direita
+box  10 5 330    410 205 340   use gesso
+name parede_frente
 # rodapes
 box  20 5 20     400 12 22     use rodape
 box  20 5 22     22 12 330     use rodape

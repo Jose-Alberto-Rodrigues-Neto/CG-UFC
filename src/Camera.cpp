@@ -69,17 +69,19 @@ Ray Camera::primaryRayAt(float fx,float fy,int width,int height)const{
 Ray Camera::rayThroughWindow(float x,float y)const{
     switch (projection_){
     case Projection::Orthographic:
-        // Origem no plano do olho, direcao -k_c para todos os pixels.
-        return Ray(eye_ + u_*x + v_*y, -w_);
+        // Direcao -k_c para todos os pixels. Nas projecoes paralelas, d e a
+        // distancia do plano de corte anterior ("near" do glOrtho, cap. 5.8):
+        // o raio comeca em z_c = -d; o que estiver antes dele nao aparece.
+        return Ray(eye_ + u_*x + v_*y - w_*d_, -w_);
     case Projection::Oblique:{
         // Referencia: o plano que passa por At (profundidade p0 = |Eye-At|)
         // nao se desloca, para a cena continuar centrada ao trocar de
-        // projecao. O raio passa por (x, y, -p0) e sai do plano do olho:
-        // origem = ref - D*p0 (D tem componente -1 em k_c).
+        // projecao. O raio passa por (x, y, -p0) e comeca no plano de corte
+        // z_c = -d: origem = ref - D*(p0 - d) (D tem componente -1 em k_c).
         const float   p0  = (eye_-lookAt_).length();
         const Vector3 Dw  = u_*obliqueDir_.x + v_*obliqueDir_.y + w_*obliqueDir_.z;
         const Vector3 ref = eye_ + u_*x + v_*y - w_*p0;
-        return Ray(ref - Dw*p0, Dw);
+        return Ray(ref - Dw*(p0-d_), Dw);
     }
     case Projection::Perspective:
     default:

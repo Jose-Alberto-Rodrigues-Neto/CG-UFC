@@ -1,0 +1,9 @@
+# F8 (museu) - zoom out: mesma camera da vista principal, janela +-100 (era +-77)
+eye 385 140 320
+at  172 70 116
+up  385 240 320
+d   100
+window -100 100 -100 100
+resolution 500 500
+samples 2
+include museu/base.txt

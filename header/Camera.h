@@ -19,8 +19,9 @@ class Camera{
 public:
     // Trabalho final (cap. 5.1 e 5.8): tipo de projecao.
     //  Perspective : raios saem do olho e passam pela janela em z_c = -d.
-    //  Orthographic: raios paralelos a -k, saindo de (x, y) da janela no
-    //                plano do olho (a janela e medida em unidades do mundo).
+    //  Orthographic: raios paralelos a -k, por (x, y) da janela (medida em
+    //                unidades do mundo). Nas paralelas, d e o plano de corte
+    //                anterior (near do glOrtho): o raio comeca em z_c = -d.
     //  Oblique     : raios paralelos a D = (-L cos a, -L sin a, -1) (camera),
     //                L = 1/tg(beta), beta = angulo entre projetor e plano;
     //                o plano por At (p0 = |Eye-At|) nao se desloca; um ponto

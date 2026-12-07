@@ -1,0 +1,10 @@
+# F8 (museu) - projecao ortografica de frente (elevacao: janela 400 x 212,5 em unidades do mundo e imagem 640 x 340, pixel quadrado de 0,625; d = 1 poe o plano de corte junto ao olho)
+eye 210 106.5 325
+at  210 106.5 100
+up  210 206.5 325
+d   1
+window -200 200 -106.25 106.25
+projection orthographic
+resolution 640 340
+samples 2
+include museu/base.txt

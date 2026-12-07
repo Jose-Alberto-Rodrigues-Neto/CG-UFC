@@ -37,21 +37,22 @@ int main()
     c.setOrthographic();
     Ray ro = c.primaryRay(1, 0, 2, 2);
     Ray ro2 = c.primaryRay(0, 1, 2, 2);
-    check(nearV(ro.origin, {0.5f, 0.5f, 10}) && nearV(ro.direction, {0, 0, -1}),
-          "ortografica: origem (0.5, 0.5, 10), direcao -k");
-    check(nearV(ro2.origin, {-0.5f, -0.5f, 10}) && nearV(ro2.direction, ro.direction),
+    // nas paralelas o raio comeca no plano de corte z_c = -d (z = 10 - 2 = 8)
+    check(nearV(ro.origin, {0.5f, 0.5f, 8}) && nearV(ro.direction, {0, 0, -1}),
+          "ortografica: origem (0.5, 0.5, 8) no plano de corte d, direcao -k");
+    check(nearV(ro2.origin, {-0.5f, -0.5f, 8}) && nearV(ro2.direction, ro.direction),
           "ortografica: todos os raios paralelos");
 
     // cavaleira (beta = 45, L = 1) com alpha = 0: D = (-1, 0, -1).
     // Referencia: plano por At (z = 0, p0 = 10). O raio do pixel (0.5, 0.5)
-    // passa por (0.5, 0.5, 0) e sai do plano do olho em (0.5 + 10, 0.5, 10).
+    // passa por (0.5, 0.5, 0) e comeca no plano de corte z = 8: (0.5 + 8, 0.5, 8).
     c.setOblique(45, 0);
     Ray rq = c.primaryRay(1, 0, 2, 2);
-    check(nearV(rq.origin, {10.5f, 0.5f, 10}, 1e-4f) && nearV(rq.direction, Vector3(-1, 0, -1).normalized()),
-          "obliqua cavaleira (alpha=0): D = (-1, 0, -1), origem (10.5, 0.5, 10)");
+    check(nearV(rq.origin, {8.5f, 0.5f, 8}, 1e-4f) && nearV(rq.direction, Vector3(-1, 0, -1).normalized()),
+          "obliqua cavaleira (alpha=0): D = (-1, 0, -1), origem (8.5, 0.5, 8)");
     {
-        Vector3 P0 = rq.at(std::sqrt(2.f) * 10);   // desce 10 em z: plano de At
-        Vector3 P4 = rq.at(std::sqrt(2.f) * 14);   // 4 mais fundo
+        Vector3 P0 = rq.at(std::sqrt(2.f) * 8);    // desce 8 em z: plano de At
+        Vector3 P4 = rq.at(std::sqrt(2.f) * 12);   // 4 mais fundo
         check(nearV(P0, {0.5f, 0.5f, 0}, 1e-4f), "obliqua: plano de At nao se desloca");
         check(std::fabs(P4.z + 4) < 1e-4f && std::fabs((0.5f - P4.x) - 4) < 1e-4f,
               "obliqua cavaleira: 4 mais fundo que At -> deslocamento 4 na imagem");
