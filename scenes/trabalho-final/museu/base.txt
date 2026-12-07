@@ -1,0 +1,243 @@
+# =============================================================================
+# Museu de ciencia e astronomia - conteudo comum (as vistas fazem "include").
+#
+# Sala de exposicao: x de 10 a 410, z de 10 a 330, piso em y = 5, teto em
+# y = 205 com uma claraboia (abertura) no meio. Cada primitiva compoe um
+# objeto real:
+#   - globo terrestre de mesa: eixo inclinado 23,44 graus (quaternio);
+#   - foguete: corpo (cilindro), coifa e tubeira (cones), escotilha (esfera),
+#     aletas (malhas CISALHADAS, copiadas por ESPELHO e rotacao em y);
+#   - telescopio: tubo criado deitado e girado para a claraboia (rotacao em
+#     eixo arbitrario por MUDANCA DE BASE), tripe de cilindros;
+#   - planetario mecanico (orrery): lampada no lugar do Sol = a LUZ PONTUAL;
+#     planetas em bracos girados em torno de y (orbitas);
+#   - colunas classicas (base, fuste, capitel) ESPELHADAS; banco com pernas
+#     TRANSLADADAS e espelhadas; Lua = Terra em ESCALA 0,273;
+#   - carta celeste emoldurada na parede (TEXTURA).
+# Luzes: claraboia = luz DIRECIONAL (so entra pela abertura do teto);
+# trilhos com luminarias conicas = SPOTS, cada um apontado para uma peca;
+# lampada do planetario = PONTUAL; ambiente baixo.
+# Caminhos de textura relativos a ESTE arquivo.
+# =============================================================================
+
+epsilon 1e-2
+ambient    0.20 0.20 0.22
+background 0.55 0.72 0.92
+
+# =============================== materiais ===============================
+material madeira       0.9 0.9 0.9      0.9 0.9 0.9      0.15 0.15 0.15  20
+texture  madeira       ../texturas/madeira.ppm planar   10 5 10   1 0 0   0 0 1   80 80
+material gesso         0.80 0.77 0.70   0.80 0.77 0.70   0 0 0           1
+material teto          0.88 0.88 0.86   0.88 0.88 0.86   0 0 0           1
+material rodape        0.22 0.18 0.15   0.22 0.18 0.15   0.1 0.1 0.1     10
+material marmore       0.90 0.89 0.86   0.90 0.89 0.86   0.35 0.35 0.35  40
+material metal_escuro  0.12 0.12 0.13   0.12 0.12 0.13   0.6 0.6 0.6     60
+material latao         0.70 0.52 0.22   0.70 0.52 0.22   0.9 0.8 0.5     90
+material tinta_branca  0.88 0.88 0.90   0.88 0.88 0.90   0.5 0.5 0.5     50
+material tinta_vermelha 0.72 0.10 0.08  0.72 0.10 0.08   0.5 0.5 0.5     50
+material vidro         0.04 0.06 0.10   0.04 0.06 0.10   0.9 0.9 0.9     150
+material concreto      0.42 0.42 0.44   0.42 0.42 0.44   0.05 0.05 0.05  4
+material madeira_escura 0.40 0.25 0.13  0.40 0.25 0.13   0.3 0.3 0.3     30
+material couro         0.14 0.24 0.17   0.14 0.24 0.17   0.2 0.2 0.2     12
+material lampada       0.2 0.17 0.08    0.2 0.17 0.08    0 0 0           1
+emission lampada       1.0 0.86 0.50
+material mercurio      0.55 0.53 0.50   0.55 0.53 0.50   0.2 0.2 0.2     10
+material venus         0.86 0.78 0.55   0.86 0.78 0.55   0.2 0.2 0.2     10
+material lua           0.70 0.70 0.70   0.70 0.70 0.70   0.1 0.1 0.1     5
+material marte         0.76 0.36 0.20   0.76 0.36 0.20   0.2 0.2 0.2     10
+material jupiter       0.80 0.66 0.46   0.80 0.66 0.46   0.2 0.2 0.2     10
+material saturno       0.86 0.76 0.52   0.86 0.76 0.52   0.2 0.2 0.2     10
+material aneis         0.80 0.72 0.56   0.80 0.72 0.56   0.2 0.2 0.2     10
+material globo         1 1 1            1 1 1            0.35 0.35 0.35  40
+texture  globo         ../texturas/globo.ppm spherical   110 76 205
+material terra         1 1 1            1 1 1            0.3 0.3 0.3     30
+texture  terra         ../texturas/globo.ppm spherical   233 84 150
+material carta         1 1 1            1 1 1            0.05 0.05 0.05  4
+texture  carta         ../texturas/carta-celeste.ppm planar   160 92 22   1 0 0   0 1 0   100 62.5
+
+# ================================= sala =================================
+box  10 1 10     410 5 330     use madeira
+name piso
+box  10 5 10     410 205 20    use gesso
+name parede_fundo
+box  10 5 20     20 205 330    use gesso
+name parede_esquerda
+box  400 5 20    410 205 330   use gesso
+name parede_direita
+box  10 5 330    410 205 340   use gesso
+name parede_frente
+# rodapes
+box  20 5 20     400 12 22     use rodape
+box  20 5 22     22 12 330     use rodape
+box  398 5 22    400 12 330    use rodape
+# teto com a claraboia: abertura x 160..260, z 120..220
+box  10 205 10    410 212 120   use teto
+box  10 205 220   410 212 330   use teto
+box  10 205 120   160 212 220   use teto
+box  260 205 120  410 212 220   use teto
+# trilhos das luminarias, presos ao teto
+box  70 201 260   340 205 264   use metal_escuro
+name trilho_frente
+box  190 201 93   230 205 97    use metal_escuro
+name trilho_fundo
+box  333 201 160  337 205 270   use metal_escuro
+name trilho_lateral
+
+# ===================== colunas classicas (espelhadas em x = 210) =====================
+# coluna esquerda: base, fuste e capitel (abaco)
+box      114 5 24    146 13 56     use marmore
+cylinder 130 13 40   0 1 0   11 172   1   use marmore
+name coluna_esquerda
+box      116 185 26  144 195 54    use marmore
+box      112 195 22  148 205 58    use marmore
+# coluna direita = espelho da esquerda no plano x = 210 (normal (1,0,0))
+box      114 5 24    146 13 56     use marmore
+mirror   210 0 0   1 0 0
+cylinder 130 13 40   0 1 0   11 172   1   use marmore
+mirror   210 0 0   1 0 0
+name coluna_direita
+box      116 185 26  144 195 54    use marmore
+mirror   210 0 0   1 0 0
+box      112 195 22  148 205 58    use marmore
+mirror   210 0 0   1 0 0
+
+# carta celeste emoldurada entre as colunas
+box  160 92 20   260 154.5 22    use carta
+name carta_celeste
+
+# ================= globo terrestre (eixo inclinado 23,44 graus) =================
+cylinder 110 5 205    0 1 0   20 5   1    use latao
+cylinder 110 10 205   0 1 0   2.5 41  1   use latao
+sphere   110 76 205   26                  use globo
+name globo_terrestre
+rotate_axis 23.44   110 76 205   110 76 206   quat
+# eixo polar (atravessa o globo) e pino do polo norte, com a MESMA rotacao
+cylinder 110 44 205   0 1 0   1.2 64  1   use latao
+rotate_axis 23.44   110 76 205   110 76 206   quat
+sphere   110 108 205  2                   use latao
+rotate_axis 23.44   110 76 205   110 76 206   quat
+
+# ================================ foguete ================================
+cylinder 335 5 110    0 1 0   30 8   1    use concreto
+name plataforma
+cone     335 13 110   0 1 0   8 12   0    use metal_escuro
+name tubeira
+cylinder 335 25 110   0 1 0   12 95  1    use tinta_branca
+name foguete
+cylinder 335 92 110   0 1 0   12.3 6  1   use tinta_vermelha
+sphere   335 103 122  3.5                 use vidro
+name escotilha
+cone     335 120 110  0 1 0   12 38  1    use tinta_vermelha
+name coifa
+# aleta +x: placa fina cisalhada (bordo externo 15,4 mais baixo que a raiz)
+box      347 30 109   369 62 111          use tinta_vermelha
+shear    xy y -35   347 30 110
+name aleta
+# aleta -x: espelho da +x no plano x = 335
+box      347 30 109   369 62 111          use tinta_vermelha
+shear    xy y -35   347 30 110
+mirror   335 0 0   1 0 0
+# aleta +z: a +x girada -90 graus em torno do eixo do foguete
+box      347 30 109   369 62 111          use tinta_vermelha
+shear    xy y -35   347 30 110
+rotate   y -90   335 0 110
+# aleta -z: espelho da +z no plano z = 110
+box      347 30 109   369 62 111          use tinta_vermelha
+shear    xy y -35   347 30 110
+rotate   y -90   335 0 110
+mirror   0 0 110   0 0 1
+
+# ============ telescopio (tubo girado para a claraboia por mudanca de base) ============
+cylinder 112.25 5.5 276   -24.25 72.5 -14   1.6 74.72   1   use metal_escuro
+cylinder 63.75 5.5 276    24.25 72.5 -14    1.6 74.72   1   use metal_escuro
+cylinder 88 5.5 234       0 72.5 28         1.6 74.72   1   use metal_escuro
+sphere   88 79 262   5                    use metal_escuro
+cylinder 60 84 262    1 0 0   7 92   1    use latao
+name telescopio
+rotate_axis 51.2490   88 84 262   88 176 383   base
+cylinder 148 84 262   1 0 0   7.6 6   1   use metal_escuro
+rotate_axis 51.2490   88 84 262   88 176 383   base
+cylinder 54 84 262    1 0 0   2.2 6   1   use metal_escuro
+rotate_axis 51.2490   88 84 262   88 176 383   base
+
+# ============== planetario mecanico (orrery) com a lampada-Sol ==============
+cylinder 205 5 150    0 1 0   16 3    1   use madeira_escura
+cylinder 205 8 150    0 1 0   3.5 50  1   use madeira_escura
+cylinder 205 58 150   0 1 0   34 4    1   use madeira_escura
+name mesa_planetario
+cylinder 205 62 150   0 1 0   1.2 24  1   use latao
+sphere   205 93 150   8.5                use lampada
+name sol_lampada
+noshadow
+light
+205 93 150
+1.0 0.86 0.62
+attenuation 1 0 0.0006
+# bracos (cilindros finos) e planetas; cada par girado em torno de y = orbita
+cylinder 205 88 150   1 0 0   0.5 12  1   use latao
+sphere   219 88 150   2.2                use mercurio
+rotate   y 35    205 0 150
+cylinder 205 88 150   1 0 0   0.5 12  1   use latao
+rotate   y 35    205 0 150
+cylinder 205 86 150   1 0 0   0.5 17  1   use latao
+rotate   y 145   205 0 150
+sphere   225 86 150   3.2                use venus
+rotate   y 145   205 0 150
+cylinder 205 84 150   1 0 0   0.5 25  1   use latao
+rotate   y 245   205 0 150
+sphere   233 84 150   3.6                use terra
+name terra
+rotate   y 245   205 0 150
+cylinder 233 84 150   1 0 0   0.3 6   1   use latao
+rotate   y 245   205 0 150
+# Lua = esfera do tamanho da Terra (3,6) reduzida a 0,273 (diametro da Lua
+# 3474 km / da Terra 12742 km), com ponto fixo no proprio centro
+sphere   239 84.8 150 3.6                use lua
+scale    0.273 0.273 0.273   239 84.8 150
+rotate   y 245   205 0 150
+cylinder 205 82 150   1 0 0   0.5 33  1   use latao
+rotate   y 300   205 0 150
+sphere   241 82 150   2.8                use marte
+rotate   y 300   205 0 150
+cylinder 205 80 150   1 0 0   0.5 41  1   use latao
+rotate   y 200   205 0 150
+sphere   253 80 150   6.5                use jupiter
+rotate   y 200   205 0 150
+cylinder 205 78 150   1 0 0   0.5 56  1   use latao
+rotate   y 95    205 0 150
+sphere   267 78 150   5.5                use saturno
+name saturno
+rotate   y 95    205 0 150
+cylinder 267 77.7 150   0 1 0   10.5 0.6  1   use aneis
+rotate   x 27    267 78 150
+rotate   y 95    205 0 150
+
+# ============ banco diante da carta (pernas espelhadas em x = 210) ============
+box  175 24 72    245 29 88    use couro
+name banco
+# perna dianteira esquerda; a traseira e uma copia TRANSLADADA 8 em z;
+# as da direita sao ESPELHOS das da esquerda no plano x = 210
+box  179 5 82     183 24 86    use madeira_escura
+box  179 5 82     183 24 86    use madeira_escura
+translate 0 0 -8
+box  179 5 82     183 24 86    use madeira_escura
+mirror 210 0 0   1 0 0
+box  179 5 82     183 24 86    use madeira_escura
+translate 0 0 -8
+mirror 210 0 0   1 0 0
+
+# ================================= luzes =================================
+# claraboia: luz do dia, quase vertical; o teto so a deixa entrar pela abertura
+dirlight  -0.15 -1 0.15     0.85 0.82 0.76
+# luminarias nos trilhos: cupula conica aberta apontada para a peca e o spot
+# dentro dela, perto da boca (a luz sai pela abertura da cupula). Abertura e
+# expoente escolhidos para o feixe cobrir a peca (~40% da intensidade na borda
+# dela) e quase sumir no limite do cone (7% a 14%), sem borda dura.
+cone      110.00 189.21 256.30   0 0.91 0.41    6 14   0   use metal_escuro
+spotlight 110.00 191.95 257.53   0 -0.91 -0.41   32 16   1.25 1.13 0.95
+cone      335.00 192.02 220.18   0 0.71 0.70    6 14   0   use metal_escuro
+spotlight 335.00 194.16 222.29   0 -0.71 -0.70   40 9    1.25 1.13 0.95
+cone      143.13 189.80 262.00   0.49 0.87 0   6 14   0   use metal_escuro
+spotlight 144.60 192.42 262.00   -0.49 -0.87 0   32 14   1.25 1.13 0.95
+cone      210.00 191.78 85.43    0 0.73 0.68    6 14   0   use metal_escuro
+spotlight 210.00 193.97 87.48    0 -0.73 -0.68   35 10   0.95 0.90 0.80

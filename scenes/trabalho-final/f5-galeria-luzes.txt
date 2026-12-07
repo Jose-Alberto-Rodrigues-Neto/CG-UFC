@@ -1,0 +1,22 @@
+# =============================================================================
+# F5 - luzes na galeria de museu (primeiro rascunho do tema)
+#
+#   light     P(3)  I(3)                                   pontual
+#   spotlight P(3)  eixo(3)  abertura_graus  expoente  I(3)  spot (cap. 6.2.4)
+#   dirlight  D(3)  I(3)                                   direcional (cap. 6.2.5)
+#   attenuation a b c       1/(a + b d + c d^2) na ultima pontual/spot
+#   ambient   I(3)                                         ambiente
+#
+# Sala sem teto (a claraboia e a luz direcional), parede do fundo com um
+# quadro, tres pedestais com esculturas (esfera, cone e cilindro), um spot
+# sobre cada obra e um sobre o quadro.
+# =============================================================================
+
+eye 210 120 430
+at  210 80 150
+up  210 220 430
+d   100
+window -70 70 -70 70
+resolution 500 500
+
+include galeria/base.txt

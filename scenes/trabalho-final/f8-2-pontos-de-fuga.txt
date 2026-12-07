@@ -1,0 +1,9 @@
+# F8 (museu) - perspectiva com 2 pontos de fuga: visada horizontal na diagonal (verticais paralelas)
+eye 392 105 322
+at  150 105 110
+up  392 205 322
+d   100
+window -75 75 -75 75
+resolution 500 500
+samples 2
+include museu/base.txt

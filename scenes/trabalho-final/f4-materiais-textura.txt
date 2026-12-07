@@ -1,0 +1,49 @@
+# =============================================================================
+# F4 - materiais nomeados e textura
+#
+#   material nome  ka(3) kd(3) ks(3) brilho
+#   texture  nome  arquivo.ppm planar    O(3) U(3) V(3) tamU tamV
+#   texture  nome  arquivo.ppm spherical C(3)
+#   (objeto) ...   use nome              em vez dos 10 numeros do material
+#
+# Com textura, a cor da imagem no ponto multiplica ka e kd; ks nao muda.
+# O mapeamento e feito em coordenadas do MUNDO. As texturas sao geradas por
+# tools/gerar_texturas.py.
+# =============================================================================
+
+eye 200 140 460
+at  200 40 200
+up  200 240 460
+d   100
+window -60 60 -60 60
+resolution 500 500
+epsilon 1e-2
+
+ambient    0.25 0.25 0.25
+background 0.05 0.07 0.12
+
+light
+320 320 480
+1 1 1
+
+# ------------------------------ materiais ------------------------------
+# pedra: piso com textura de ladrilhos (4 x 4 ladrilhos a cada 80 unidades)
+material pedra     0.9 0.9 0.9     0.9 0.9 0.9     0.05 0.05 0.05   4
+texture  pedra     texturas/ladrilho.ppm planar   20 5 60   1 0 0   0 0 -1   80 80
+
+# globo: grade de latitude/longitude em mapeamento esferico
+material globo     1 1 1           1 1 1           0.4 0.4 0.4      40
+texture  globo     texturas/grade.ppm spherical   110 35 200
+
+material metal     0.15 0.15 0.17  0.35 0.35 0.4   0.9 0.9 0.95     120
+material plastico  0.8 0.1 0.1     0.8 0.1 0.1     0.5 0.5 0.5      30
+material fosco     0.85 0.7 0.1    0.85 0.7 0.1    0 0 0            1
+material ouro      0.75 0.55 0.15  0.75 0.55 0.15  0.9 0.8 0.4      80
+
+# ------------------------------ objetos ------------------------------
+box      20 1 60   380 5 380                 use pedra
+sphere   110 35 200   30                     use globo
+cylinder 200 5 180   0 1 0   22 80   1       use metal
+cone     290 5 190   0 1 0   30 90   1       use fosco
+box      150 5 260   200 40 310              use plastico
+mesh     modelos/piramide.obj                use ouro

@@ -1,0 +1,8 @@
+# F6 - perspectiva com 1 ponto de fuga: visada paralela a z (parede do fundo paralela ao plano de projecao)
+eye 210 90 430
+at  210 90 150
+up  210 190 430
+d   100
+window -75 75 -75 75
+resolution 500 500
+include galeria/base.txt

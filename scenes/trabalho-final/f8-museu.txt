@@ -1,0 +1,10 @@
+# F8 - museu de ciencia e astronomia: vista principal, da entrada (canto da
+# frente a direita), olhando na diagonal para o fundo da sala.
+eye 385 140 320
+at  172 70 116
+up  385 240 320
+d   100
+window -77 77 -77 77
+resolution 500 500
+samples 3
+include museu/base.txt

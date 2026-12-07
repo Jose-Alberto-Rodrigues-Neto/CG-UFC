@@ -2,6 +2,7 @@
 
 #include <vector>
 #include <cstdint>
+#include <string>
 
 #include "Color.h"
 
@@ -43,4 +44,7 @@ public:
     {
         return pixels_.data();
     }
+
+    // Salva em PPM binario (P6). Lanca std::runtime_error se nao abrir.
+    void savePPM(const std::string& path) const;
 };

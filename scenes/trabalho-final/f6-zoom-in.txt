@@ -1,0 +1,8 @@
+# F6 - zoom in: janela menor (campo de visao menor) que a de f5-galeria-luzes (+-70)
+eye 210 120 430
+at  210 80 150
+up  210 220 430
+d   100
+window -35 35 -35 35
+resolution 500 500
+include galeria/base.txt

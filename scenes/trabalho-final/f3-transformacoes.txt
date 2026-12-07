@@ -1,0 +1,99 @@
+# =============================================================================
+# F3 - transformacoes. Cada token se aplica ao ULTIMO objeto declarado, na
+# ordem em que aparece (a matriz nova multiplica pela esquerda).
+#
+#   translate   tx ty tz
+#   scale       sx sy sz   ponto_fixo(x y z)
+#   rotate      x|y|z  graus  pivo(x y z)
+#   rotate_axis graus  P1(x y z)  P2(x y z)  quat|base
+#   shear       xy|xz|yz  direcao  graus  pivo(x y z)   (xy x: x' = x + tg(g) y)
+#   mirror      P0(x y z)  normal(x y z)
+#
+# Esfera, cilindro e cone aceitam so rotacao, translacao, espelho e escala
+# uniforme; malhas aceitam qualquer transformacao afim.
+# =============================================================================
+
+eye 200 140 460
+at  200 40 200
+up  200 240 460
+d   100
+window -75 75 -75 75
+resolution 500 500
+epsilon 1e-2
+
+ambient    0.25 0.25 0.25
+background 0.05 0.07 0.12
+
+light
+320 320 480
+1 1 1
+
+# chao
+box
+20 1 60   380 5 380
+0.55 0.55 0.5
+0.55 0.55 0.5
+0.1 0.1 0.1
+5
+
+# 1) TRANSLACAO: esfera criada na origem e levada para (90, 30, 200)
+sphere
+0 0 0
+25
+0.8 0.15 0.1
+0.8 0.15 0.1
+0.7 0.7 0.7
+60
+translate 90 30 200
+
+# 2) ESCALA nao uniforme + ROTACAO em torno de y + TRANSLACAO (cubo -> pilar)
+box
+0 0 0   30 30 30
+0.2 0.7 0.3
+0.2 0.7 0.3
+0.2 0.2 0.2
+10
+scale     1 2.5 1   0 0 0
+rotate    y 30      15 0 15
+translate 140 5 165
+
+# 3) CISALHAMENTO: torre inclinada (plano xy, direcao x, 20 graus, pivo na base)
+box
+200 5 150   230 85 180
+0.15 0.35 0.8
+0.15 0.35 0.8
+0.4 0.4 0.4
+30
+shear xy x 20   200 5 150
+
+# 4) ROTACAO EM EIXO ARBITRARIO por quaternio: cilindro tombado 60 graus em
+#    torno do eixo paralelo a z que passa pela borda da base (x = 263)
+cylinder
+275 5 230   0 1 0   12 60   1
+0.6 0.2 0.7
+0.6 0.2 0.7
+0.5 0.5 0.5
+40
+rotate_axis 60   263 5 230   263 5 290   quat
+
+# 5) ESCALA uniforme 1.5 com ponto fixo na base do cone
+cone
+330 5 140   0 1 0   20 50   1
+0.85 0.7 0.1
+0.85 0.7 0.1
+0.4 0.4 0.4
+20
+scale 1.5 1.5 1.5   330 5 140
+
+# 6) ESPELHO: piramide original e copia espelhada no plano x = 290
+mesh modelos/piramide.obj
+0.9 0.45 0.2
+0.9 0.45 0.2
+0.3 0.3 0.3
+15
+mesh modelos/piramide.obj
+0.9 0.45 0.2
+0.9 0.45 0.2
+0.3 0.3 0.3
+15
+mirror 290 0 0   1 0 0

@@ -1,0 +1,9 @@
+# F8 (museu) - perspectiva com 3 pontos de fuga: visada de cima, na diagonal
+eye 392 196 322
+at  170 20 110
+up  392 296 322
+d   100
+window -80 80 -80 80
+resolution 500 500
+samples 2
+include museu/base.txt

@@ -1,0 +1,9 @@
+# F6 - projecao ortografica (janela em unidades do mundo)
+eye 210 90 430
+at  210 90 150
+up  210 190 430
+d   90
+window -215 215 -215 215
+projection orthographic
+resolution 500 500
+include galeria/base.txt

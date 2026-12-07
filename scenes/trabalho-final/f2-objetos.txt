@@ -1,0 +1,81 @@
+# =============================================================================
+# F2 - tipos de objetos: esfera, cilindro, cone e malha (caixa e OBJ)
+#
+#   cylinder|cone  base(x y z)  eixo(x y z)  R  H  tampa(0/1)  ka kd ks brilho
+#   box            min(x y z)   max(x y z)                     ka kd ks brilho
+#   mesh           arquivo.obj (relativo a esta cena)          ka kd ks brilho
+#
+# Todos os objetos sao limitados e ficam no primeiro octante (o chao e uma
+# caixa, nao um plano infinito).
+# =============================================================================
+
+eye 200 140 460
+at  200 40 200
+up  200 240 460
+d   100
+window -60 60 -60 60
+resolution 500 500
+epsilon 1e-2
+
+ambient    0.25 0.25 0.25
+background 0.05 0.07 0.12
+
+light
+320 320 480
+1 1 1
+
+# chao: caixa fina
+box
+20 1 60   380 5 380
+0.55 0.55 0.5
+0.55 0.55 0.5
+0.1 0.1 0.1
+5
+
+# esfera
+sphere
+110 35 200
+30
+0.8 0.15 0.1
+0.8 0.15 0.1
+0.7 0.7 0.7
+60
+
+# cilindro vertical com tampas
+cylinder
+200 5 180   0 1 0   22 80   1
+0.15 0.35 0.8
+0.15 0.35 0.8
+0.5 0.5 0.5
+30
+
+# cone vertical com base
+cone
+290 5 190   0 1 0   30 90   1
+0.85 0.7 0.1
+0.85 0.7 0.1
+0.4 0.4 0.4
+20
+
+# cilindro de eixo arbitrario (deitado e inclinado), sem tampas
+cylinder
+100 15 320   1 0.25 0.3   10 70   0
+0.6 0.2 0.7
+0.6 0.2 0.7
+0.5 0.5 0.5
+40
+
+# caixa (malha)
+box
+150 5 260   200 40 310
+0.2 0.7 0.3
+0.2 0.7 0.3
+0.2 0.2 0.2
+10
+
+# piramide lida de arquivo OBJ
+mesh modelos/piramide.obj
+0.9 0.45 0.2
+0.9 0.45 0.2
+0.3 0.3 0.3
+15

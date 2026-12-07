@@ -33,10 +33,43 @@ if(glfw3_FOUND AND OpenGL_FOUND)
     list(FILTER RAYTRACER_SOURCES EXCLUDE REGEX ".*/Tarefa1\\.cpp$")
     list(FILTER RAYTRACER_SOURCES EXCLUDE REGEX ".*/Tarefa2\\.cpp$")
     list(FILTER RAYTRACER_SOURCES EXCLUDE REGEX ".*/Tarefa3\\.cpp$")
+    list(FILTER RAYTRACER_SOURCES EXCLUDE REGEX ".*/TrabalhoFinal\\.cpp$")
+    list(FILTER RAYTRACER_SOURCES EXCLUDE REGEX ".*/InteractiveViewer\\.cpp$")
 
     add_executable(raytracer ${RAYTRACER_SOURCES})
     target_include_directories(raytracer PRIVATE "${HEADER_DIR}")
     target_link_libraries(raytracer PRIVATE glfw OpenGL::GL)
+
+    # -----------------------------------------------------------------------
+    # Alvo "trabalho_final": mesmas classes do raytracer, mas com o main de
+    # TrabalhoFinal.cpp (camera Eye/At/Up/d/janela, salva PPM).
+    # -----------------------------------------------------------------------
+    set(TRABALHO_FINAL_SOURCES ${RAYTRACER_SOURCES})
+    list(FILTER TRABALHO_FINAL_SOURCES EXCLUDE REGEX ".*/main\\.cpp$")
+    list(APPEND TRABALHO_FINAL_SOURCES "${SRC_DIR}/TrabalhoFinal.cpp" "${SRC_DIR}/InteractiveViewer.cpp")
+
+    # Dear ImGui (external/imgui, MIT) com backends GLFW + OpenGL2.
+    set(IMGUI_DIR "${CMAKE_SOURCE_DIR}/external/imgui")
+    add_library(imgui STATIC
+            "${IMGUI_DIR}/imgui.cpp"
+            "${IMGUI_DIR}/imgui_draw.cpp"
+            "${IMGUI_DIR}/imgui_tables.cpp"
+            "${IMGUI_DIR}/imgui_widgets.cpp"
+            "${IMGUI_DIR}/backends/imgui_impl_glfw.cpp"
+            "${IMGUI_DIR}/backends/imgui_impl_opengl2.cpp"
+    )
+    target_include_directories(imgui PUBLIC "${IMGUI_DIR}")
+    target_link_libraries(imgui PUBLIC glfw OpenGL::GL)
+
+    add_executable(trabalho_final ${TRABALHO_FINAL_SOURCES})
+    target_include_directories(trabalho_final PRIVATE "${HEADER_DIR}")
+    target_link_libraries(trabalho_final PRIVATE glfw OpenGL::GL imgui)
+
+    # OpenMP (opcional): paraleliza o loop de linhas de renderWithCamera.
+    find_package(OpenMP QUIET)
+    if(OpenMP_CXX_FOUND)
+        target_link_libraries(trabalho_final PRIVATE OpenMP::OpenMP_CXX)
+    endif()
 
     # main.cpp resolve o caminho de scenes/scene1.txt a partir do proprio
     # __FILE__, entao nenhuma copia extra de arquivos e necessaria para
@@ -53,6 +86,8 @@ if(glfw3_FOUND AND OpenGL_FOUND)
             "${SRC_DIR}/Color.cpp"
             "${SRC_DIR}/Material.cpp"
             "${SRC_DIR}/Sphere.cpp"
+            "${SRC_DIR}/Matrix4.cpp"
+            "${SRC_DIR}/Texture.cpp"
             "${SRC_DIR}/Janela.cpp"
             "${SRC_DIR}/Framebuffer.cpp"
             "${SRC_DIR}/Display.cpp"
@@ -71,6 +106,8 @@ if(glfw3_FOUND AND OpenGL_FOUND)
             "${SRC_DIR}/Color.cpp"
             "${SRC_DIR}/Material.cpp"
             "${SRC_DIR}/Sphere.cpp"
+            "${SRC_DIR}/Matrix4.cpp"
+            "${SRC_DIR}/Texture.cpp"
             "${SRC_DIR}/Janela.cpp"
             "${SRC_DIR}/Framebuffer.cpp"
             "${SRC_DIR}/Display.cpp"
@@ -87,6 +124,8 @@ if(glfw3_FOUND AND OpenGL_FOUND)
             "${SRC_DIR}/Color.cpp"
             "${SRC_DIR}/Material.cpp"
             "${SRC_DIR}/Sphere.cpp"
+            "${SRC_DIR}/Matrix4.cpp"
+            "${SRC_DIR}/Texture.cpp"
             "${SRC_DIR}/Framebuffer.cpp"
             "${SRC_DIR}/Display.cpp"
     )
@@ -96,3 +135,119 @@ if(glfw3_FOUND AND OpenGL_FOUND)
 else()
     message(WARNING "GLFW e/ou OpenGL nao encontrados -- nenhum alvo sera criado (instale libglfw3-dev / brew install glfw).")
 endif()
+
+# ---------------------------------------------------------------------------
+# Alvo "testes_geometria": testes numericos das intersecoes do trabalho
+# final. Nao depende de GLFW. Rodar: ./build/testes_geometria
+# ---------------------------------------------------------------------------
+add_executable(testes_geometria
+        "${CMAKE_SOURCE_DIR}/tests/TestesGeometria.cpp"
+        "${SRC_DIR}/Vector3.cpp"
+        "${SRC_DIR}/Ray.cpp"
+        "${SRC_DIR}/Color.cpp"
+        "${SRC_DIR}/Material.cpp"
+        "${SRC_DIR}/Sphere.cpp"
+        "${SRC_DIR}/Plane.cpp"
+        "${SRC_DIR}/Cylinder.cpp"
+        "${SRC_DIR}/Cone.cpp"
+        "${SRC_DIR}/Mesh.cpp"
+        "${SRC_DIR}/OctantCheck.cpp"
+        "${SRC_DIR}/Matrix4.cpp"
+        "${SRC_DIR}/Texture.cpp"
+        "${SRC_DIR}/Quaternion.cpp"
+        "${SRC_DIR}/Camera.cpp"
+        "${SRC_DIR}/Janela.cpp"
+        "${SRC_DIR}/PointLight.cpp"
+)
+target_include_directories(testes_geometria PRIVATE "${HEADER_DIR}")
+
+# Testes das transformacoes (F3): mesmas classes, outro main.
+add_executable(testes_transformacoes
+        "${CMAKE_SOURCE_DIR}/tests/TestesTransformacoes.cpp"
+        "${SRC_DIR}/Vector3.cpp"
+        "${SRC_DIR}/Ray.cpp"
+        "${SRC_DIR}/Color.cpp"
+        "${SRC_DIR}/Material.cpp"
+        "${SRC_DIR}/Sphere.cpp"
+        "${SRC_DIR}/Cylinder.cpp"
+        "${SRC_DIR}/Cone.cpp"
+        "${SRC_DIR}/Mesh.cpp"
+        "${SRC_DIR}/Matrix4.cpp"
+        "${SRC_DIR}/Texture.cpp"
+        "${SRC_DIR}/Quaternion.cpp"
+)
+target_include_directories(testes_transformacoes PRIVATE "${HEADER_DIR}")
+
+# Testes de textura, mapeamento e materiais nomeados (F4).
+add_executable(testes_textura
+        "${CMAKE_SOURCE_DIR}/tests/TestesTextura.cpp"
+        "${SRC_DIR}/Vector3.cpp"
+        "${SRC_DIR}/Ray.cpp"
+        "${SRC_DIR}/Color.cpp"
+        "${SRC_DIR}/Material.cpp"
+        "${SRC_DIR}/Texture.cpp"
+        "${SRC_DIR}/Sphere.cpp"
+        "${SRC_DIR}/Plane.cpp"
+        "${SRC_DIR}/Cylinder.cpp"
+        "${SRC_DIR}/Cone.cpp"
+        "${SRC_DIR}/Mesh.cpp"
+        "${SRC_DIR}/Matrix4.cpp"
+        "${SRC_DIR}/Quaternion.cpp"
+        "${SRC_DIR}/Camera.cpp"
+        "${SRC_DIR}/Janela.cpp"
+        "${SRC_DIR}/PointLight.cpp"
+        "${SRC_DIR}/SceneLoader.cpp"
+)
+target_include_directories(testes_textura PRIVATE "${HEADER_DIR}")
+
+# Testes das luzes (F5), passando pelo Renderer (imagens 1x1, sem janela).
+add_executable(testes_luzes
+        "${CMAKE_SOURCE_DIR}/tests/TestesLuzes.cpp"
+        "${SRC_DIR}/Vector3.cpp"
+        "${SRC_DIR}/Ray.cpp"
+        "${SRC_DIR}/Color.cpp"
+        "${SRC_DIR}/Material.cpp"
+        "${SRC_DIR}/Texture.cpp"
+        "${SRC_DIR}/Sphere.cpp"
+        "${SRC_DIR}/Plane.cpp"
+        "${SRC_DIR}/Matrix4.cpp"
+        "${SRC_DIR}/Camera.cpp"
+        "${SRC_DIR}/Janela.cpp"
+        "${SRC_DIR}/PointLight.cpp"
+        "${SRC_DIR}/Framebuffer.cpp"
+        "${SRC_DIR}/Renderer.cpp"
+)
+target_include_directories(testes_luzes PRIVATE "${HEADER_DIR}")
+
+# Testes das projecoes (F6).
+add_executable(testes_projecoes
+        "${CMAKE_SOURCE_DIR}/tests/TestesProjecoes.cpp"
+        "${SRC_DIR}/Vector3.cpp"
+        "${SRC_DIR}/Ray.cpp"
+        "${SRC_DIR}/Camera.cpp"
+)
+target_include_directories(testes_projecoes PRIVATE "${HEADER_DIR}")
+
+# Testes do pick (F7).
+add_executable(testes_pick
+        "${CMAKE_SOURCE_DIR}/tests/TestesPick.cpp"
+        "${SRC_DIR}/Vector3.cpp"
+        "${SRC_DIR}/Ray.cpp"
+        "${SRC_DIR}/Color.cpp"
+        "${SRC_DIR}/Material.cpp"
+        "${SRC_DIR}/Texture.cpp"
+        "${SRC_DIR}/Sphere.cpp"
+        "${SRC_DIR}/Plane.cpp"
+        "${SRC_DIR}/Cylinder.cpp"
+        "${SRC_DIR}/Cone.cpp"
+        "${SRC_DIR}/Mesh.cpp"
+        "${SRC_DIR}/Matrix4.cpp"
+        "${SRC_DIR}/Quaternion.cpp"
+        "${SRC_DIR}/Camera.cpp"
+        "${SRC_DIR}/Janela.cpp"
+        "${SRC_DIR}/PointLight.cpp"
+        "${SRC_DIR}/Framebuffer.cpp"
+        "${SRC_DIR}/Renderer.cpp"
+        "${SRC_DIR}/SceneLoader.cpp"
+)
+target_include_directories(testes_pick PRIVATE "${HEADER_DIR}")
