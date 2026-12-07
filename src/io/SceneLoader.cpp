@@ -46,8 +46,8 @@ void SceneParser::parseInto(const std::filesystem::path& file, SceneDraft& draft
             throw;
         } catch (const std::exception& error) {
             // Errors from constructors (invalid radius, degenerate axis...) get the location of
-            // the directive that caused them.
-            reader.fail(std::string(*keyword) + ": " + error.what());
+            // the directive that caused them; their messages already name the object.
+            reader.fail(error.what());
         }
     }
 }
