@@ -251,3 +251,6 @@ add_executable(testes_pick
         "${SRC_DIR}/SceneLoader.cpp"
 )
 target_include_directories(testes_pick PRIVATE "${HEADER_DIR}")
+# --- refactored library (work in progress) ---
+include(cmake/CompilerWarnings.cmake)
+add_subdirectory(src)
