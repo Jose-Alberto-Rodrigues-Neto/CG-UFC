@@ -36,3 +36,20 @@ find_package(OpenMP QUIET)
 if(OpenMP_CXX_FOUND)
     target_link_libraries(cg_core PUBLIC OpenMP::OpenMP_CXX)
 endif()
+
+# cg_core sources of the scene file parser.
+target_sources(cg_core PRIVATE
+    io/SceneDraft.cpp
+    io/SceneLoader.cpp
+    io/TokenReader.cpp
+    io/directives/CameraDirectives.cpp
+    io/directives/LightDirectives.cpp
+    io/directives/MaterialDirectives.cpp
+    io/directives/ObjectDirectives.cpp
+    io/directives/SettingsDirectives.cpp
+    io/directives/TransformDirectives.cpp
+)
+
+if(CG_WITH_WINDOW)
+    add_subdirectory(viewer)
+endif()
