@@ -7,10 +7,10 @@
 
 namespace cg {
 
-AxialBody::AxialBody(const Point3f& base_, const Vec3f& axis_, float radius_, float height_,
-                     bool capped_, std::string_view kind)
-    : base(base_), radius(radius_), height(height_), capped(capped_) {
-    const auto unit = axis_.tryNormalized();
+AxialBody::AxialBody(const Point3f& baseCenter, const Vec3f& axisDirection, float baseRadius,
+                     float length, bool closed, std::string_view kind)
+    : base(baseCenter), radius(baseRadius), height(length), capped(closed) {
+    const auto unit = axisDirection.tryNormalized();
     if (!unit) {
         throw std::invalid_argument(std::string(kind) + ": axis is zero");
     }

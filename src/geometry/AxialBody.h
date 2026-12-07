@@ -19,8 +19,8 @@ struct AxialBody {
 
     /// Normalizes the axis and validates the dimensions; `kind` names the shape in errors.
     /// Throws std::invalid_argument for a zero axis or a non-positive radius or height.
-    AxialBody(const Point3f& base, const Vec3f& axis, float radius, float height, bool capped,
-              std::string_view kind);
+    AxialBody(const Point3f& baseCenter, const Vec3f& axisDirection, float baseRadius, float length,
+              bool closed, std::string_view kind);
 
     /// Center of the far end, `C + H d`.
     [[nodiscard]] Point3f top() const { return base + axis * height; }

@@ -4,8 +4,8 @@
 
 namespace cg {
 
-SceneObject::SceneObject(std::unique_ptr<Shape> shape, Material material_)
-    : material(std::move(material_)), shape_(std::move(shape)) {
+SceneObject::SceneObject(std::unique_ptr<Shape> shape, Material appearance)
+    : material(std::move(appearance)), shape_(std::move(shape)) {
     if (!shape_) {
         throw std::invalid_argument("scene object without a shape");
     }

@@ -24,7 +24,7 @@ struct RenderSettings {
 
 /// Everything needed to render an image.
 struct Scene {
-    explicit Scene(Camera camera_) : camera(std::move(camera_)) {}
+    explicit Scene(Camera view) : camera(std::move(view)) {}
 
     Camera camera;
     ImageSize resolution{500, 500};
