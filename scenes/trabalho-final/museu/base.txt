@@ -11,7 +11,8 @@
 #     eixo arbitrario por MUDANCA DE BASE), tripe de cilindros;
 #   - planetario mecanico (orrery): lampada no lugar do Sol = a LUZ PONTUAL;
 #     planetas em bracos girados em torno de y (orbitas);
-#   - colunas classicas (base, fuste, capitel) e banco, ESPELHADOS;
+#   - colunas classicas (base, fuste, capitel) ESPELHADAS; banco com pernas
+#     TRANSLADADAS e espelhadas; Lua = Terra em ESCALA 0,273;
 #   - carta celeste emoldurada na parede (TEXTURA).
 # Luzes: claraboia = luz DIRECIONAL (so entra pela abertura do teto);
 # trilhos com luminarias conicas = SPOTS, cada um apontado para uma peca;
@@ -189,7 +190,10 @@ name terra
 rotate   y 245   205 0 150
 cylinder 233 84 150   1 0 0   0.3 6   1   use latao
 rotate   y 245   205 0 150
-sphere   239 84.8 150 1.1                use lua
+# Lua = esfera do tamanho da Terra (3,6) reduzida a 0,273 (diametro da Lua
+# 3474 km / da Terra 12742 km), com ponto fixo no proprio centro
+sphere   239 84.8 150 3.6                use lua
+scale    0.273 0.273 0.273   239 84.8 150
 rotate   y 245   205 0 150
 cylinder 205 82 150   1 0 0   0.5 33  1   use latao
 rotate   y 300   205 0 150
@@ -211,8 +215,15 @@ rotate   y 95    205 0 150
 # ============ banco diante da carta (pernas espelhadas em x = 210) ============
 box  175 24 72    245 29 88    use couro
 name banco
-box  179 5 74     183 24 86    use madeira_escura
-box  179 5 74     183 24 86    use madeira_escura
+# perna dianteira esquerda; a traseira e uma copia TRANSLADADA 8 em z;
+# as da direita sao ESPELHOS das da esquerda no plano x = 210
+box  179 5 82     183 24 86    use madeira_escura
+box  179 5 82     183 24 86    use madeira_escura
+translate 0 0 -8
+box  179 5 82     183 24 86    use madeira_escura
+mirror 210 0 0   1 0 0
+box  179 5 82     183 24 86    use madeira_escura
+translate 0 0 -8
 mirror 210 0 0   1 0 0
 
 # ================================= luzes =================================
