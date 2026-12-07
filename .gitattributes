@@ -1,2 +1,3 @@
 # Imagens PPM sao binarias: sem conversao de fim de linha (autocrlf corromperia os pixels).
 *.ppm binary
+*.png binary

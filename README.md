@@ -2,6 +2,24 @@
 - JOSÉ ALBERTO RODRIGUES NETO - 547872
 - PEDRO HENRIQUE DE OLIVEIRA GOMES - 557790
 - PEDRO VINICIUS COELHO BELEM - 538867
+
+# Trabalho final: museu de ciência e astronomia
+
+![Museu de ciência e astronomia](docs/imagens/f8-museu.png)
+
+Ray casting com esfera, cilindro, cone e malhas, transformações (inclusive
+quatérnios, cisalhamento e espelho), luzes pontual, spot, direcional e ambiente com
+sombra, câmera Eye/At/Up com `d` e janela, projeções perspectiva, ortográfica e
+oblíqua, pick e interface gráfica (Dear ImGui).
+
+```bash
+cmake -B build && cmake --build build
+./build/trabalho_final scenes/trabalho-final/f8-museu.txt
+```
+
+Instalação das dependências, opções, testes, onde está cada requisito e o formato da
+cena: **[TRABALHO_FINAL.md](TRABALHO_FINAL.md)**.
+
 # Overview do projeto PyRayCasting
 
 É um **ray tracer baseado em CPU**, que lê uma cena de um arquivo texto (`scenes/scene1.txt`), traça raios para cada pixel, calcula sombreamento pelo **modelo de Phong** (ambiente + difusa + especular) e mostra o resultado numa janela via **OpenGL legado (`glDrawPixels`) + GLFW**. Só existe um tipo de objeto geométrico: **esfera**.
