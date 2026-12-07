@@ -1,7 +1,7 @@
 # Trabalho final de Computação Gráfica: museu de ciência e astronomia
 
-Ray casting em CPU (C++17) construído sobre a base deste repositório (`Vector3`,
-`Ray`, `Object`, `HitRecord`, `Renderer`, `SceneLoader`, `Framebuffer`). A cena é a
+Ray casting em CPU (C++20), organizado como uma biblioteca (`cg_core`) com um módulo por
+responsabilidade; a arquitetura está em [docs/ARQUITETURA.md](docs/ARQUITETURA.md). A cena é a
 sala de exposição de um museu de ciência: cada primitiva compõe um objeto real e cada
 fonte de luz tem uma luminária e um papel na composição.
 
@@ -18,12 +18,12 @@ fonte de luz tem uma luminária e um papel na composição.
 5. [A cena](#a-cena)
 6. [Formato do arquivo de cena](#formato-do-arquivo-de-cena)
 7. [Convenções e decisões](#convenções-e-decisões)
-8. [Arquivos novos](#arquivos-novos)
+8. [Organização do código](#organização-do-código)
 9. [Todas as vistas](#todas-as-vistas)
 
 ## Como compilar
 
-Dependências: compilador C++17, CMake, GLFW e OpenGL (as mesmas da base). O Dear
+Dependências: compilador C++20, CMake 3.20+, GLFW e OpenGL. O Dear
 ImGui 1.92.9 (licença MIT) já está no repositório, em `external/imgui/`. OpenMP é
 opcional: se o CMake encontrar, a renderização usa todos os núcleos.
 
@@ -40,16 +40,17 @@ Sem o pacote `libgomp` o projeto compila igual, mas sem paralelismo (o CMake nã
 acha OpenMP e o `#pragma omp` é ignorado). Para rodar os `.exe` fora do terminal do
 MSYS2, `C:\msys64\ucrt64\bin` precisa estar no `PATH` (DLLs do GLFW e do gcc).
 
-**Linux e macOS**: as instruções de instalação do GLFW estão no `README.md` da base.
-O código não usa nada específico do Windows, mas **não foi compilado nesses sistemas**.
+**Linux e macOS**: `sudo apt install libglfw3-dev` ou `brew install glfw`. O código não usa
+nada específico do Windows, mas **não foi compilado nesses sistemas** (no macOS, o Apple
+Clang precisa suportar C++20). Sem GLFW, o CMake compila só a biblioteca e os testes.
 
 ## Como rodar
 
 ```bash
-./build/trabalho_final scenes/trabalho-final/f8-museu.txt
+./build/apps/trabalho_final scenes/trabalho-final/f8-museu.txt
 ```
 
-O programa carrega a cena, confere o primeiro octante, renderiza, salva a imagem em
+Sem argumento, abre `f8-museu.txt`. O programa carrega a cena, confere o primeiro octante, renderiza, salva a imagem em
 `TrabalhoFinal-Output/<nome-da-cena>.ppm` e abre a janela interativa.
 
 | Opção | Efeito |
@@ -75,7 +76,9 @@ As duas últimas servem para testar a janela sem usuário.
   (em x, y ou z, com pivô no centro do objeto) e aplica escala uniforme.
 - **Antialiasing**: desligado durante a interação (cerca de 0,6 s por quadro no museu);
   ligado, usa o `samples` da cena (cerca de 5 s no museu).
-- **Salvar imagem (PPM)** em `TrabalhoFinal-Output/interativo.ppm`. `ESC` fecha.
+- **Save image (PPM)** em `TrabalhoFinal-Output/interactive.ppm`. `ESC` fecha.
+
+Os textos da janela e do terminal estão em inglês, como o código.
 
 A janela foi testada por captura automática (`--click` e `--screenshot`): o pick e a
 imagem exibida foram conferidos (idêntica ao PPM salvo). Os botões e campos dos
@@ -83,20 +86,23 @@ painéis não foram exercitados com mouse por teste automático.
 
 ## Testes
 
-Cada executável imprime uma linha por verificação, com valores esperados calculados
-à mão nos comentários do código, e sai com código 1 se algo falhar.
+Um programa de teste por módulo, todos registrados no CTest. Cada um imprime uma linha
+por verificação, com os valores esperados calculados à mão nos comentários, e sai com
+código 1 se algo falhar.
 
-| Executável | Verificações | O que cobre |
+| Programa | Verificações | O que cobre |
 | --- | ---: | --- |
-| `testes_geometria` | 23 | cilindro, cone e malha (t e normal), OBJ, caixas envolventes, primeiro octante |
-| `testes_transformacoes` | 42 | translação, rotações, escala, cisalhamento, espelho, quatérnio = mudança de base |
-| `testes_textura` | 22 | PPM, amostragem bilinear, mapeamentos, textura acompanhando transformações |
-| `testes_luzes` | 18 | pontual com atenuação, spot, direcional, sombra, emissão, `noshadow` |
-| `testes_projecoes` | 9 | raios em perspectiva, ortográfica, oblíqua; plano de corte |
-| `testes_pick` | 8 | objeto escolhido, nome, ponto, material editável |
+| `geometry_test` | 25 | cilindro, cone e malha (t e normal), OBJ, caixas envolventes, primeiro octante |
+| `transforms_test` | 46 | translação, rotações, escala, cisalhamento, espelho, quatérnio = mudança de base |
+| `texture_test` | 22 | PPM, amostragem bilinear, mapeamentos, textura acompanhando transformações |
+| `lighting_test` | 20 | pontual com atenuação, spot, direcional, sombra, emissão, `noshadow`, luz desligada |
+| `projection_test` | 10 | raios em perspectiva, ortográfica, oblíqua; plano de corte |
+| `pick_test` | 8 | objeto escolhido, nome, ponto, material editável |
+| `scene_loader_test` | 5 | erros do arquivo de cena com `arquivo:linha` |
+| `tarefaN_matches_reference` | 3 | as tarefas 1 a 3 geram as mesmas imagens de `TarefaN-Output/` |
 
 ```bash
-for t in geometria transformacoes textura luzes projecoes pick; do ./build/testes_$t; done
+ctest --test-dir build --output-on-failure
 ```
 
 Além disso, os pontos de fuga foram medidos nas imagens renderizadas (retas ajustadas
@@ -111,8 +117,8 @@ exceto quando indicado.
 | Requisito | Onde |
 | --- | --- |
 | 1.1 Coerência temática | museu de ciência e astronomia |
-| 1.2 Primeiro octante | `checkFirstOctant` (`src/OctantCheck.cpp`) confere ao carregar: "ok (76 objetos)" |
-| 1.3.1 Esfera, cilindro, cone, malha | globo e planetas; colunas, foguete, tripé; coifa, tubeira e cúpulas; caixas, aletas e OBJ (`Mesh`) |
+| 1.2 Primeiro octante | `findObjectsOutsideFirstOctant` (`src/scene/FirstOctantCheck.cpp`) confere ao carregar: "First octant: ok (76 objects)" |
+| 1.3.1 Esfera, cilindro, cone, malha | globo e planetas; colunas, foguete, tripé; coifa, tubeira e cúpulas; caixas, aletas e OBJ (`TriangleMesh`) |
 | 1.3.2 Materiais | 24 materiais nomeados (madeira, gesso, mármore, latão, tintas, vidro, planetas...) |
 | 1.3.3 Textura | assoalho de madeira, globo, Terra do planetário, carta celeste |
 | 1.4.1 Translação | pernas traseiras do banco |
@@ -130,9 +136,9 @@ exceto quando indicado.
 | 3.1.2 1, 2 e 3 pontos de fuga | `f8-1-ponto-de-fuga.txt`, `f8-2-pontos-de-fuga.txt`, `f8-3-pontos-de-fuga.txt` |
 | 3.2 Ortográfica | `f8-ortografica.txt` (elevação 640 × 340) |
 | 3.3 Oblíqua | `f8-obliqua-cavaleira.txt`, `f8-obliqua-cabinet.txt` |
-| 4 Sombra | todas as fontes (`Renderer::isInShadow`) |
-| 5.1 Pick | clique na janela (`Renderer::pick`) |
-| 5.2 Interface gráfica | painéis Dear ImGui (`src/InteractiveViewer.cpp`) |
+| 4 Sombra | todas as fontes (`RayCaster::isOccluded`, `src/render/RayCaster.cpp`) |
+| 5.1 Pick | clique na janela (`pickObject`, `src/render/Renderer.cpp`) |
+| 5.2 Interface gráfica | painéis Dear ImGui (`src/viewer/panels/`) |
 | 6 Imagem ≥ 500 × 500 | `f8-museu` em 500 × 500 |
 
 ## A cena
@@ -161,8 +167,9 @@ são procedurais, não representam a Terra real.
 
 ## Formato do arquivo de cena
 
-Texto livre separado por espaços; `#` comenta até o fim da linha. Os tokens da base
-(`camera`, `janela`, `ambient`, `background`, `light`, `sphere`) continuam valendo.
+Texto livre separado por espaços; `#` comenta até o fim da linha. Erros saem com o
+arquivo e a linha (por exemplo, `cena.txt:4: sphere: radius must be positive`). Cada palavra-chave
+é uma diretiva registrada numa tabela (`src/io/directives/`).
 
 **Câmera e imagem**
 
@@ -235,25 +242,26 @@ transformação afim.
   objeto.
 - **Tolerância**: o `1e-4` da base gera "shadow acne" com coordenadas da ordem de 100
   (medido: 292 pontos escuros numa esfera); as cenas usam `epsilon 1e-2`.
-- As alterações em classes da base são aditivas: os alvos `raytracer` e `tarefa1..3`
-  continuam com o mesmo comportamento (a saída da tarefa 3 tem o mesmo MD5).
+- As tarefas 1 a 3 foram refeitas sobre a biblioteca, em `examples/`, e geram as mesmas
+  imagens de antes (conferido pelo CTest). O programa antigo da base (`raytracer`, com a
+  câmera por campo de visão e a classe `Janela`) foi removido: o `trabalho_final` o substitui.
 
-## Arquivos novos
+## Organização do código
 
 | Caminho | Conteúdo |
 | --- | --- |
-| `src/TrabalhoFinal.cpp` | programa `trabalho_final` |
-| `src/InteractiveViewer.cpp` | janela interativa (pick e painéis ImGui) |
-| `src/Cylinder.cpp`, `Cone.cpp`, `Mesh.cpp`, `Plane.cpp` | objetos |
-| `src/Matrix4.cpp`, `Quaternion.cpp` | transformações |
-| `src/Texture.cpp`, `header/Light.h`, `SpotLight.h`, `DirectionalLight.h` | textura e luzes |
-| `src/OctantCheck.cpp` | verificador do primeiro octante |
-| `tests/` | testes numéricos |
+| `src/math`, `image`, `material`, `geometry`, `lighting`, `camera`, `scene`, `render`, `io` | biblioteca `cg_core` (um módulo por pasta) |
+| `src/viewer` | janela interativa (`cg_viewer`) |
+| `apps/trabalho_final` | programa `trabalho_final` |
+| `examples/tarefa1..3` | tarefas anteriores da disciplina |
+| `tests/` | testes por módulo (CTest) |
 | `scenes/trabalho-final/` | cenas (`f1` a `f6`: etapas; `f8-*`: museu) |
 | `scenes/trabalho-final/museu/base.txt` | conteúdo do museu |
 | `tools/gerar_texturas.py` | gerador das texturas |
 | `external/imgui/` | Dear ImGui 1.92.9 (MIT), sem alterações |
 | `TrabalhoFinal-Output/` | imagens PPM geradas |
+
+Detalhes de cada módulo e das decisões de projeto: [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
 
 ## Todas as vistas
 
